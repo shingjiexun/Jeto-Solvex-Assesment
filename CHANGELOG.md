@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.6.0] - 2026-12-03
+
+### Added
+- Dataset-scoped Pending, Done and Late controls for valid visits.
+- Daily summaries with total, done, late and distinct flagged record counts, including unknown dates.
+- Status and summary regression tests.
+
 ## [0.5.0] - 2026-12-03
 
 ### Added

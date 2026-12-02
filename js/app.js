@@ -3,13 +3,21 @@ import { validateVisits } from './validator.js';
 import { buildSchedules } from './scheduler.js';
 import { detectOverlaps } from './overlap.js';
 import { detectTravelGaps } from './travelGap.js';
-import { renderResult, renderVersion } from './ui.js';
+import { createStatusStore } from './statusStore.js';
+import { renderResult, renderVersion, renderDailySummary } from './ui.js';
 
 function renderValidated(result) {
   if (!result.ok) { renderResult(result); return; }
   const visits = validateVisits(result.visits);
   const schedules = buildSchedules(visits);
-  renderResult({ ...result, visits, schedules, overlaps: detectOverlaps(schedules), travelGaps: detectTravelGaps(schedules) });
+  const statuses = createStatusStore(visits);
+  const view = { ...result, visits, schedules, overlaps: detectOverlaps(schedules), travelGaps: detectTravelGaps(schedules), statuses };
+  view.onStatusChange = (id, status) => {
+    if (!statuses.set(id, status)) return false;
+    renderDailySummary(view);
+    return true;
+  };
+  renderResult(view);
 }
 
 export async function initialize() {

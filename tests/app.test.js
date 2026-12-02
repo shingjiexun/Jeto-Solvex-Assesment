@@ -50,3 +50,39 @@ test('initialization and upload share parsing, validation and schedule rebuildin
     assert.ok(texts(elements.visits).includes('No visits'));
   } finally { delete globalThis.document; }
 });
+
+const descendants = node => [node,...node.children.flatMap(descendants)];
+const dailyRows = root => descendants(root).filter(n=>n.tag==='tbody').flatMap(n=>n.children.map(r=>r.children.map(c=>c.textContent)));
+
+test('status controls update daily totals, preserve flags and reset on upload or reinitialization', async () => {
+  const { elements, document } = fakeDom(); globalThis.document = document;
+  const upload = async text => { elements.upload.files = [{text:async()=>text}]; await elements.upload.change(); };
+  const controls = () => descendants(elements.visits).filter(n=>n.tag==='select');
+  const rows = () => dailyRows(elements['daily-summary']);
+  try {
+    await initialize();
+    assert.equal(controls().length,7);
+    assert.ok(controls().every(c=>c.value==='Pending'&&!c.disabled));
+    assert.deepEqual(rows(),[['2026-12-08','6','0','0','3'],['2026-12-09','2','0','0','1']]);
+    const control = controls()[1];
+    const change = status => { control.value=status; control.change(); };
+    change('Done'); assert.deepEqual(rows()[0],['2026-12-08','6','1','0','3']);
+    change('Late'); assert.deepEqual(rows()[0],['2026-12-08','6','0','1','3']);
+    change('unsupported'); assert.equal(control.value,'Late');
+    assert.deepEqual(rows()[0],['2026-12-08','6','0','1','3']);
+    assert.equal(controls()[1],control,'updating summary must preserve the schedule controls');
+    assert.equal(texts(elements.visits).filter(t=>t.startsWith('Overlap —')).length,2);
+    assert.equal(texts(elements.visits).filter(t=>t.startsWith('Travel gap —')).length,2);
+    controls().at(-1).value='Done'; controls().at(-1).change();
+    assert.deepEqual(rows()[1],['2026-12-09','2','1','0','1']);
+    change('Pending'); assert.deepEqual(rows()[0],['2026-12-08','6','0','0','3']);
+    change('Done');
+    await upload(JSON.stringify([{id:2,staff:'New',client:'Reused ID',city:'Ipoh',start:'2026-12-10 09:00',end:'2026-12-10 10:00'},null]));
+    assert.equal(controls().length,1); assert.equal(controls()[0].value,'Pending');
+    assert.deepEqual(rows(),[['2026-12-10','1','0','0','0'],['Unknown date','1','0','0','1']]);
+    await upload('{'); assert.deepEqual(rows(),[]); assert.equal(elements['daily-summary'].children.length,0);
+    await upload('[]'); assert.ok(texts(elements['daily-summary']).includes('No daily totals'));
+    await initialize(); assert.ok(controls().every(c=>c.value==='Pending'));
+    assert.deepEqual(rows(),[['2026-12-08','6','0','0','3'],['2026-12-09','2','0','0','1']]);
+  } finally { delete globalThis.document; }
+});

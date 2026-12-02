@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 // js/version.js
-const APP_VERSION = "0.5.0";
+const APP_VERSION = "0.6.0";
 
 // js/loader.js
 function parseDateTime(str) {
@@ -242,12 +242,48 @@ function detectTravelGaps(schedules) {
 }
 
 // js/statusStore.js
-// Implemented in a later phase
+// Dataset-scoped status state; invalid and unknown IDs cannot be updated.
+const VISIT_STATUSES = Object.freeze(['Pending', 'Done', 'Late']);
+
+function createStatusStore(visits) {
+  const statuses = new Map(visits.filter(visit => visit.valid).map(visit => [visit.id, 'Pending']));
+  return {
+    get(id) { return statuses.get(id); },
+    set(id, status) {
+      if (!statuses.has(id) || !VISIT_STATUSES.includes(status)) return false;
+      statuses.set(id, status);
+      return true;
+    }
+  };
+}
 
 // js/summary.js
-// Implemented in a later phase
+
+// Aggregate records once, including invalid records; never deduplicate by ID.
+function buildDailySummary(visits, statuses, overlaps, travelGaps) {
+  const days = new Map();
+  const undated = { total: 0, done: 0, late: 0, flagged: 0 };
+  for (const visit of visits) {
+    let bucket = undated;
+    if (Number.isFinite(visit.startTs)) {
+      const date = formatDate(visit.startTs);
+      if (!days.has(date)) days.set(date, { date, total: 0, done: 0, late: 0, flagged: 0 });
+      bucket = days.get(date);
+    }
+    bucket.total++;
+    if (visit.valid) {
+      const status = statuses.get(visit.id);
+      if (status === 'Done') bucket.done++;
+      if (status === 'Late') bucket.late++;
+    }
+    if (!visit.valid || overlaps.has(visit.id) || travelGaps.has(visit.id)) bucket.flagged++;
+  }
+  return { days: [...days.values()].sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0), undated };
+}
 
 // js/ui.js
+
+
 
 
 
@@ -283,6 +319,48 @@ function renderInvalidList(parent, visits, heading) {
   }
 }
 
+// Refresh only the summary on a status change so keyboard focus is preserved.
+function renderDailySummary(result) {
+  const root = document.getElementById('daily-summary');
+  root.textContent = '';
+  if (!result.ok) return;
+  appendScheduleText(root, 'h2', 'Daily summary');
+  const summary = buildDailySummary(result.visits, result.statuses ?? new Map(), result.overlaps, result.travelGaps);
+  if (!summary.days.length && !summary.undated.total) {
+    appendScheduleText(root, 'p', 'No daily totals');
+    return;
+  }
+  const table = appendScheduleText(root, 'table', '');
+  appendScheduleText(table, 'caption', 'All staff — by visit start date');
+  const head = appendScheduleText(appendScheduleText(table, 'thead', ''), 'tr', '');
+  for (const name of ['Date', 'Total', 'Done', 'Late', 'Flagged']) {
+    appendScheduleText(head, 'th', name).scope = 'col';
+  }
+  const body = appendScheduleText(table, 'tbody', '');
+  const rows = [...summary.days];
+  if (summary.undated.total) rows.push({ date: 'Unknown date', ...summary.undated });
+  for (const day of rows) {
+    const row = appendScheduleText(body, 'tr', '');
+    appendScheduleText(row, 'th', day.date).scope = 'row';
+    for (const field of ['total', 'done', 'late', 'flagged']) appendScheduleText(row, 'td', String(day[field]));
+  }
+}
+
+function renderStatusControl(entry, visit, result) {
+  const label = appendScheduleText(entry, 'label', `Status for visit ${visit.id}`);
+  label.className = 'visit-status';
+  const select = appendScheduleText(label, 'select', '');
+  for (const status of VISIT_STATUSES) {
+    const option = appendScheduleText(select, 'option', status);
+    option.value = status;
+  }
+  select.value = result.statuses?.get(visit.id) ?? 'Pending';
+  select.disabled = !result.onStatusChange;
+  select.addEventListener('change', () => {
+    if (!result.onStatusChange?.(visit.id, select.value)) select.value = result.statuses?.get(visit.id) ?? 'Pending';
+  });
+}
+
 function renderResult(result) {
   const visits = result.ok ? result.visits : [];
   const validCount = visits.filter(visit => visit.valid).length;
@@ -292,6 +370,7 @@ function renderResult(result) {
   document.getElementById('error').textContent = result.ok ? '' : result.error;
   const root = document.getElementById('visits');
   root.textContent = '';
+  renderDailySummary(result);
   if (!result.ok) return;
   if (!visits.length) { appendScheduleText(root, 'p', 'No visits'); return; }
   for (const staff of result.schedules.staff) {
@@ -314,6 +393,7 @@ function renderResult(result) {
           const flag = appendScheduleText(entry, 'strong', `Travel gap — visits ${gap.previousId} → ${gap.nextId}: ${gap.fromCity} → ${gap.toCity}; ${time}; ${TRAVEL_GAP_MINUTES} min required`);
           flag.className = 'travel-gap-flag';
         }
+        renderStatusControl(entry, visit, result);
       }
     }
     renderInvalidList(section, staff.invalid, 'Invalid records');
@@ -332,11 +412,19 @@ function renderResult(result) {
 
 
 
+
 function renderValidated(result) {
   if (!result.ok) { renderResult(result); return; }
   const visits = validateVisits(result.visits);
   const schedules = buildSchedules(visits);
-  renderResult({ ...result, visits, schedules, overlaps: detectOverlaps(schedules), travelGaps: detectTravelGaps(schedules) });
+  const statuses = createStatusStore(visits);
+  const view = { ...result, visits, schedules, overlaps: detectOverlaps(schedules), travelGaps: detectTravelGaps(schedules), statuses };
+  view.onStatusChange = (id, status) => {
+    if (!statuses.set(id, status)) return false;
+    renderDailySummary(view);
+    return true;
+  };
+  renderResult(view);
 }
 
 async function initialize() {

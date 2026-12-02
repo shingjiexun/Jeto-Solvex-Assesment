@@ -14,3 +14,9 @@ footer { color: #526475; }
 #visits li p { margin: .25rem 0; }
 .overlap-flag { display: block; color: #a21b1b; font-weight: 700; }
 .travel-gap-flag { display: block; color: #8a4900; font-weight: 700; }
+#daily-summary { overflow-x: auto; }
+#daily-summary table { border-collapse: collapse; width: 100%; }
+#daily-summary th, #daily-summary td { padding: .4rem .65rem; border: 1px solid #d4dce4; text-align: left; }
+#daily-summary caption { text-align: left; color: #526475; }
+.visit-status { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .35rem 0; font-size: .9rem; }
+.visit-status select { font: inherit; padding: .25rem; }

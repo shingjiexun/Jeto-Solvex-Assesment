@@ -17,7 +17,7 @@ test('renders sample staff schedules, dates, IDs and invalid error', async () =>
   const { elements, document } = fakeDom(); globalThis.document = document;
   try {
     renderVersion(); renderValidated(await loadVisits());
-    assert.equal(elements.version.textContent, 'v0.5.0');
+    assert.equal(elements.version.textContent, 'v0.6.0');
     assert.equal(elements.count.textContent, '8 visits');
     assert.equal(elements.source.textContent, 'Source: embedded sample');
     assert.equal(elements['validation-count'].textContent, '7 valid, 1 invalid');
@@ -72,4 +72,22 @@ test('travel warnings use literal city text and distinguish overlap from availab
     assert.equal(texts(elements.visits).filter(t=>t.startsWith('Overlap —')).length,2);
     assert.equal(elements['validation-count'].textContent,'2 valid, 0 invalid');
   } finally { delete globalThis.document; }
+});
+
+test('daily summary table has labelled columns, sorted dates and a final unknown-date row', () => {
+  const {elements,document} = fakeDom(); globalThis.document=document;
+  try {
+    const raw = {id:1,staff:'<b>x</b>',client:'<script>x</script>',city:'Ipoh',start:'2026-12-08 09:00',end:'2026-12-08 10:00'};
+    renderValidated({ok:true,source:'uploaded',visits:[{...raw,id:2,start:'2026-12-09 09:00',end:'2026-12-09 10:00'},raw,null,{...raw,id:3,end:'invalid'}].map(normalizeVisit)});
+    const table = elements['daily-summary'].children[1];
+    assert.equal(table.tag,'table');
+    assert.deepEqual(table.children[1].children[0].children.map(c=>c.textContent),['Date','Total','Done','Late','Flagged']);
+    assert.ok(table.children[1].children[0].children.every(c=>c.scope==='col'));
+    assert.deepEqual(table.children[2].children.map(r=>r.children.map(c=>c.textContent)),[['2026-12-08','2','0','0','1'],['2026-12-09','1','0','0','0'],['Unknown date','1','0','0','1']]);
+    const descendants = n=>[n,...n.children.flatMap(descendants)];
+    const labels = descendants(elements.visits).filter(n=>n.tag==='label');
+    assert.deepEqual(labels.map(n=>n.textContent),['Status for visit 1','Status for visit 2']);
+    assert.ok(labels.every(n=>n.children[0].tag==='select'&&n.children[0].children.map(o=>o.value).join(',')==='Pending,Done,Late'));
+    assert.ok(texts(elements.visits).some(t=>t.includes('<script>x</script>')));
+  } finally {delete globalThis.document;}
 });

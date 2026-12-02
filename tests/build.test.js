@@ -14,12 +14,21 @@ test('bundle starts with no fetch and validates embedded sample', async () => {
   assert.equal(elements.count.textContent, '8 visits');
   assert.equal(elements.source.textContent, 'Source: embedded sample');
   assert.equal(elements['validation-count'].textContent, '7 valid, 1 invalid');
-  assert.equal(elements.version.textContent, 'v0.5.0');
+  assert.equal(elements.version.textContent, 'v0.6.0');
   assert.deepEqual(elements.visits.children.map(s => s.children[0].textContent), ['Ali', 'Mei Ling', 'Ravi']);
   const texts = node => [node.textContent, ...node.children.flatMap(texts)];
   assert.deepEqual(texts(elements.visits).filter(t=>t.startsWith('Overlap —')), ['Overlap — conflicting visit IDs: 2', 'Overlap — conflicting visit IDs: 1']);
   const warning = 'Travel gap — visits 2 → 3: Ipoh → Kampar; 30 min available; 60 min required';
   assert.deepEqual(texts(elements.visits).filter(t=>t.startsWith('Travel gap —')), [warning,warning]);
+  const descendants = node => [node,...node.children.flatMap(descendants)];
+  const controls = descendants(elements.visits).filter(n=>n.tag==='select');
+  const rows = () => descendants(elements['daily-summary']).filter(n=>n.tag==='tbody').flatMap(n=>n.children.map(r=>r.children.map(c=>c.textContent)));
+  assert.equal(controls.length,7);
+  assert.deepEqual(rows(),[['2026-12-08','6','0','0','3'],['2026-12-09','2','0','0','1']]);
+  controls[1].value='Done'; controls[1].change();
+  assert.deepEqual(rows()[0],['2026-12-08','6','1','0','3']);
+  controls[1].value='Late'; controls[1].change();
+  assert.deepEqual(rows()[0],['2026-12-08','6','0','1','3']);
 });
 test('HTML uses local classic bundle', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');

@@ -1,6 +1,8 @@
 import { APP_VERSION } from './version.js';
 import { formatVisitTime } from './scheduler.js';
 import { TRAVEL_GAP_MINUTES } from './travelGap.js';
+import { VISIT_STATUSES } from './statusStore.js';
+import { buildDailySummary } from './summary.js';
 
 export function renderVersion() {
   document.getElementById('version').textContent = `v${APP_VERSION}`;
@@ -34,6 +36,48 @@ function renderInvalidList(parent, visits, heading) {
   }
 }
 
+// Refresh only the summary on a status change so keyboard focus is preserved.
+export function renderDailySummary(result) {
+  const root = document.getElementById('daily-summary');
+  root.textContent = '';
+  if (!result.ok) return;
+  appendScheduleText(root, 'h2', 'Daily summary');
+  const summary = buildDailySummary(result.visits, result.statuses ?? new Map(), result.overlaps, result.travelGaps);
+  if (!summary.days.length && !summary.undated.total) {
+    appendScheduleText(root, 'p', 'No daily totals');
+    return;
+  }
+  const table = appendScheduleText(root, 'table', '');
+  appendScheduleText(table, 'caption', 'All staff — by visit start date');
+  const head = appendScheduleText(appendScheduleText(table, 'thead', ''), 'tr', '');
+  for (const name of ['Date', 'Total', 'Done', 'Late', 'Flagged']) {
+    appendScheduleText(head, 'th', name).scope = 'col';
+  }
+  const body = appendScheduleText(table, 'tbody', '');
+  const rows = [...summary.days];
+  if (summary.undated.total) rows.push({ date: 'Unknown date', ...summary.undated });
+  for (const day of rows) {
+    const row = appendScheduleText(body, 'tr', '');
+    appendScheduleText(row, 'th', day.date).scope = 'row';
+    for (const field of ['total', 'done', 'late', 'flagged']) appendScheduleText(row, 'td', String(day[field]));
+  }
+}
+
+function renderStatusControl(entry, visit, result) {
+  const label = appendScheduleText(entry, 'label', `Status for visit ${visit.id}`);
+  label.className = 'visit-status';
+  const select = appendScheduleText(label, 'select', '');
+  for (const status of VISIT_STATUSES) {
+    const option = appendScheduleText(select, 'option', status);
+    option.value = status;
+  }
+  select.value = result.statuses?.get(visit.id) ?? 'Pending';
+  select.disabled = !result.onStatusChange;
+  select.addEventListener('change', () => {
+    if (!result.onStatusChange?.(visit.id, select.value)) select.value = result.statuses?.get(visit.id) ?? 'Pending';
+  });
+}
+
 export function renderResult(result) {
   const visits = result.ok ? result.visits : [];
   const validCount = visits.filter(visit => visit.valid).length;
@@ -43,6 +87,7 @@ export function renderResult(result) {
   document.getElementById('error').textContent = result.ok ? '' : result.error;
   const root = document.getElementById('visits');
   root.textContent = '';
+  renderDailySummary(result);
   if (!result.ok) return;
   if (!visits.length) { appendScheduleText(root, 'p', 'No visits'); return; }
   for (const staff of result.schedules.staff) {
@@ -65,6 +110,7 @@ export function renderResult(result) {
           const flag = appendScheduleText(entry, 'strong', `Travel gap — visits ${gap.previousId} → ${gap.nextId}: ${gap.fromCity} → ${gap.toCity}; ${time}; ${TRAVEL_GAP_MINUTES} min required`);
           flag.className = 'travel-gap-flag';
         }
+        renderStatusControl(entry, visit, result);
       }
     }
     renderInvalidList(section, staff.invalid, 'Invalid records');
