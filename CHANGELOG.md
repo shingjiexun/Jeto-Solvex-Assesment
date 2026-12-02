@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-03
+
+### Added
+- Staff schedules grouped by UTC start date with deterministic ordering.
+- Staff-specific invalid records and a final unassigned section.
+- Schedule, formatting and offline rendering tests.
+
+### Changed
+- Replaced the flat visit table with staff schedules while preserving validation counts.
+
 ## [0.2.0] - 2026-12-02
 
 ### Added

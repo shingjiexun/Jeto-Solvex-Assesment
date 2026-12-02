@@ -1,9 +1,12 @@
 import { loadVisits, parseVisitsJson } from './loader.js';
 import { validateVisits } from './validator.js';
+import { buildSchedules } from './scheduler.js';
 import { renderResult, renderVersion } from './ui.js';
 
 function renderValidated(result) {
-  renderResult(result.ok ? { ...result, visits: validateVisits(result.visits) } : result);
+  if (!result.ok) { renderResult(result); return; }
+  const visits = validateVisits(result.visits);
+  renderResult({ ...result, visits, schedules: buildSchedules(visits) });
 }
 
 export async function initialize() {

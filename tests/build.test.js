@@ -14,7 +14,8 @@ test('bundle starts with no fetch and validates embedded sample', async () => {
   assert.equal(elements.count.textContent, '8 visits');
   assert.equal(elements.source.textContent, 'Source: embedded sample');
   assert.equal(elements['validation-count'].textContent, '7 valid, 1 invalid');
-  assert.equal(elements.version.textContent, 'v0.2.0');
+  assert.equal(elements.version.textContent, 'v0.3.0');
+  assert.deepEqual(elements.visits.children.map(s => s.children[0].textContent), ['Ali', 'Mei Ling', 'Ravi']);
 });
 test('HTML uses local classic bundle', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
