@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-02
+
+### Added
+- Pure record validation, duplicate ID checks, and readable validation errors.
+- Original-order visit table and valid/invalid counts.
+- Deterministic classic-script build for offline use and build tests.
+
+### Changed
+- Default startup uses embedded data without fetching.
+- Single-visit wording and direct-open instructions.
+
 ## [0.1.0] - 2026-12-02
 
 ### Added

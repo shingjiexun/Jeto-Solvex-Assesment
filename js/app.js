@@ -1,10 +1,15 @@
 import { loadVisits, parseVisitsJson } from './loader.js';
+import { validateVisits } from './validator.js';
 import { renderResult, renderVersion } from './ui.js';
+
+function renderValidated(result) {
+  renderResult(result.ok ? { ...result, visits: validateVisits(result.visits) } : result);
+}
 
 export async function initialize() {
   renderVersion();
   const upload = document.getElementById('upload');
-  renderResult(await loadVisits());
+  renderValidated(await loadVisits());
   upload.disabled = false;
   let requestId = 0;
   upload.addEventListener('change', async () => {
@@ -14,7 +19,7 @@ export async function initialize() {
     let result;
     try { result = parseVisitsJson(await file.text()); }
     catch { result = { ok: false, error: 'Unable to read file' }; }
-    if (current === requestId) renderResult({ ...result, source: 'uploaded' });
+    if (current === requestId) renderValidated({ ...result, source: 'uploaded' });
   });
 }
 
