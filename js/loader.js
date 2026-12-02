@@ -20,7 +20,7 @@ export function parseDateTime(str) {
 }
 
 export function normalizeVisit(raw) {
-  const { id, staff, client, city, start, end } = raw ?? {};
+  const { id, staff, client, city, start, end } = raw && typeof raw === 'object' && [Object.prototype, null].includes(Object.getPrototypeOf(raw)) ? raw : {};
   const issues = [];
   const a = parseDateTime(start);
   const b = parseDateTime(end);
@@ -39,7 +39,7 @@ export function parseVisitsJson(text) {
   return { ok: true, visits: data.map(normalizeVisit) };
 }
 
-// Embedded copy permits recovery from a failed fetch when modules can run.
+// Embedded sample is the default for offline browser startup.
 const SAMPLE_JSON = `
 [
   {"id": 1, "staff": "Ali", "client": "Kedai Maju", "city": "Ipoh", "start": "2026-12-08 09:00", "end": "2026-12-08 10:30"},
@@ -53,7 +53,8 @@ const SAMPLE_JSON = `
 ]
 `;
 
-export async function loadVisits(fetcher = globalThis.fetch) {
+export async function loadVisits(fetcher) {
+  if (!fetcher) return { ...parseVisitsJson(SAMPLE_JSON), source: 'embedded sample' };
   let text;
   try {
     const response = await fetcher('data/visits.json');

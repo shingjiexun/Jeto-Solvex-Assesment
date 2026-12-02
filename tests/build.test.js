@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { Script, runInNewContext } from 'node:vm';
+import { buildBundle, buildProject } from '../scripts/build.js';
+import { fakeDom } from '../test-support/dom.js';
+const bundle = readFileSync(new URL('../dist/app.bundle.js', import.meta.url), 'utf8');
+test('deterministic bundle matches fresh build', () => { assert.equal(bundle, buildProject()); assert.equal(buildProject(), buildProject()); });
+test('classic script has no module statements and parses', () => { assert.doesNotMatch(bundle, /^\s*(import|export)\b/m); new Script(bundle); });
+test('bundle starts with no fetch and validates embedded sample', async () => {
+  const { elements, document } = fakeDom();
+  await runInNewContext(bundle, { document });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(elements.count.textContent, '8 visits');
+  assert.equal(elements.source.textContent, 'Source: embedded sample');
+  assert.equal(elements['validation-count'].textContent, '7 valid, 1 invalid');
+  assert.equal(elements.version.textContent, 'v0.2.0');
+});
+test('HTML uses local classic bundle', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /<script src="dist\/app\.bundle\.js"><\/script>/);
+  assert.doesNotMatch(html, /<script[^>]*(type="module"|https?:)/);
+});
+test('duplicate top-level declarations fail build', () => {
+  for (const declaration of ['const same = 1;', 'function same() {}', 'var same = 1;']) {
+    assert.throws(() => buildBundle([{ name: 'a', source: declaration }, { name: 'b', source: declaration }]), /duplicate top-level name/);
+  }
+});
