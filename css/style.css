@@ -1,0 +1,8 @@
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 48rem; padding: 1.5rem; font: 1rem/1.6 system-ui, sans-serif; color: #182b38; background: #f4f7fa; }
+header, main, footer { padding: 1rem 1.5rem; }
+main { background: white; border: 1px solid #d4dce4; border-radius: .5rem; }
+label { display: block; font-weight: 600; }
+input { max-width: 100%; }
+#error { color: #a21b1b; }
+footer { color: #526475; }
