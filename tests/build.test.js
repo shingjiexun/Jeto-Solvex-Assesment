@@ -14,7 +14,7 @@ test('bundle starts with no fetch and validates embedded sample', async () => {
   assert.equal(elements.count.textContent, '8 visits');
   assert.equal(elements.source.textContent, 'Source: embedded sample');
   assert.equal(elements['validation-count'].textContent, '7 valid, 1 invalid');
-  assert.equal(elements.version.textContent, 'v0.7.0');
+  assert.equal(elements.version.textContent, 'v1.0.0');
   assert.deepEqual(elements.visits.children.map(s => s.children[0].textContent), ['Ali', 'Mei Ling', 'Ravi']);
   const texts = node => [node.textContent, ...node.children.flatMap(texts)];
   assert.deepEqual(texts(elements.visits).filter(t=>t.startsWith('Overlap —')), ['Overlap — conflicting visit IDs: 2', 'Overlap — conflicting visit IDs: 1']);

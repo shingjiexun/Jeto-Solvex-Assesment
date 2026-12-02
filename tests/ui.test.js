@@ -17,7 +17,7 @@ test('renders sample staff schedules, dates, IDs and invalid error', async () =>
   const { elements, document } = fakeDom(); globalThis.document = document;
   try {
     renderVersion(); renderValidated(await loadVisits());
-    assert.equal(elements.version.textContent, 'v0.7.0');
+    assert.equal(elements.version.textContent, 'v1.0.0');
     assert.equal(elements.count.textContent, '8 visits');
     assert.equal(elements.source.textContent, 'Source: embedded sample');
     assert.equal(elements['validation-count'].textContent, '7 valid, 1 invalid');

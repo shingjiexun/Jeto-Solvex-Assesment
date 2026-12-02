@@ -1,0 +1,1012 @@
+TAP version 13
+# Subtest: initialization and upload share parsing, validation and schedule rebuilding
+ok 1 - initialization and upload share parsing, validation and schedule rebuilding
+  ---
+  duration_ms: 11.816958
+  type: 'test'
+  ...
+# Subtest: status controls update daily totals, preserve flags and reset on upload or reinitialization
+ok 2 - status controls update daily totals, preserve flags and reset on upload or reinitialization
+  ---
+  duration_ms: 4.973193
+  type: 'test'
+  ...
+# Subtest: combined filters preserve statuses, global totals and original warnings; reset restores all
+ok 3 - combined filters preserve statuses, global totals and original warnings; reset restores all
+  ---
+  duration_ms: 3.310692
+  type: 'test'
+  ...
+# Subtest: upload resets filters and statuses, unassigned works, malformed and empty data disable controls
+ok 4 - upload resets filters and statuses, unassigned works, malformed and empty data disable controls
+  ---
+  duration_ms: 2.18831
+  type: 'test'
+  ...
+# Subtest: deterministic bundle matches fresh build
+ok 5 - deterministic bundle matches fresh build
+  ---
+  duration_ms: 5.039292
+  type: 'test'
+  ...
+# Subtest: classic script has no module statements and parses
+ok 6 - classic script has no module statements and parses
+  ---
+  duration_ms: 0.307816
+  type: 'test'
+  ...
+# Subtest: bundle starts with no fetch and validates embedded sample
+ok 7 - bundle starts with no fetch and validates embedded sample
+  ---
+  duration_ms: 11.104532
+  type: 'test'
+  ...
+# Subtest: HTML uses local classic bundle
+ok 8 - HTML uses local classic bundle
+  ---
+  duration_ms: 0.345502
+  type: 'test'
+  ...
+# Subtest: duplicate top-level declarations fail build
+ok 9 - duplicate top-level declarations fail build
+  ---
+  duration_ms: 0.865772
+  type: 'test'
+  ...
+# Subtest: all staff displays all eight sample records
+ok 10 - all staff displays all eight sample records
+  ---
+  duration_ms: 2.859404
+  type: 'test'
+  ...
+# Subtest: staff options follow schedule order
+ok 11 - staff options follow schedule order
+  ---
+  duration_ms: 0.320705
+  type: 'test'
+  ...
+# Subtest: one staff displays only matching records
+ok 12 - one staff displays only matching records
+  ---
+  duration_ms: 0.425971
+  type: 'test'
+  ...
+# Subtest: flagged only counts both conflict types once and includes invalid
+ok 13 - flagged only counts both conflict types once and includes invalid
+  ---
+  duration_ms: 0.416717
+  type: 'test'
+  ...
+# Subtest: combined filters intersect
+ok 14 - combined filters intersect
+  ---
+  duration_ms: 0.396657
+  type: 'test'
+  ...
+# Subtest: no match removes empty staff and day headings
+ok 15 - no match removes empty staff and day headings
+  ---
+  duration_ms: 0.25676
+  type: 'test'
+  ...
+# Subtest: unknown staff does not accidentally select all
+ok 16 - unknown staff does not accidentally select all
+  ---
+  duration_ms: 0.342037
+  type: 'test'
+  ...
+# Subtest: case-sensitive names stay distinct
+ok 17 - case-sensitive names stay distinct
+  ---
+  duration_ms: 0.265623
+  type: 'test'
+  ...
+# Subtest: unassigned invalid records are filterable without colliding with staff names
+ok 18 - unassigned invalid records are filterable without colliding with staff names
+  ---
+  duration_ms: 2.773046
+  type: 'test'
+  ...
+# Subtest: empty schedules produce zero results
+ok 19 - empty schedules produce zero results
+  ---
+  duration_ms: 0.697422
+  type: 'test'
+  ...
+# Subtest: filtering preserves source arrays, order and conflict maps
+ok 20 - filtering preserves source arrays, order and conflict maps
+  ---
+  duration_ms: 0.878491
+  type: 'test'
+  ...
+# Subtest: invalid duplicate IDs remain separate visible records
+ok 21 - invalid duplicate IDs remain separate visible records
+  ---
+  duration_ms: 0.302007
+  type: 'test'
+  ...
+# Subtest: valid date and leap day
+ok 22 - valid date and leap day
+  ---
+  duration_ms: 2.075203
+  type: 'test'
+  ...
+# Subtest: reject date "2026-02-29 09:00"
+ok 23 - reject date "2026-02-29 09:00"
+  ---
+  duration_ms: 0.266204
+  type: 'test'
+  ...
+# Subtest: reject date "1900-02-29 00:00"
+ok 24 - reject date "1900-02-29 00:00"
+  ---
+  duration_ms: 0.105706
+  type: 'test'
+  ...
+# Subtest: reject date "2026/12/08 09:00"
+ok 25 - reject date "2026/12/08 09:00"
+  ---
+  duration_ms: 0.111916
+  type: 'test'
+  ...
+# Subtest: reject date "2026-12-08T09:00"
+ok 26 - reject date "2026-12-08T09:00"
+  ---
+  duration_ms: 0.247406
+  type: 'test'
+  ...
+# Subtest: reject date "2026-12-08"
+ok 27 - reject date "2026-12-08"
+  ---
+  duration_ms: 0.095041
+  type: 'test'
+  ...
+# Subtest: reject date "2026-12-08 09:00:00"
+ok 28 - reject date "2026-12-08 09:00:00"
+  ---
+  duration_ms: 0.14176
+  type: 'test'
+  ...
+# Subtest: reject date "2026-13-08 09:00"
+ok 29 - reject date "2026-13-08 09:00"
+  ---
+  duration_ms: 0.089372
+  type: 'test'
+  ...
+# Subtest: reject date "2026-00-08 09:00"
+ok 30 - reject date "2026-00-08 09:00"
+  ---
+  duration_ms: 0.327856
+  type: 'test'
+  ...
+# Subtest: reject date "2026-12-00 09:00"
+ok 31 - reject date "2026-12-00 09:00"
+  ---
+  duration_ms: 0.398991
+  type: 'test'
+  ...
+# Subtest: reject date "2026-12-32 09:00"
+ok 32 - reject date "2026-12-32 09:00"
+  ---
+  duration_ms: 0.193317
+  type: 'test'
+  ...
+# Subtest: reject date "2026-02-30 09:00"
+ok 33 - reject date "2026-02-30 09:00"
+  ---
+  duration_ms: 1.007221
+  type: 'test'
+  ...
+# Subtest: reject date "2026-04-31 09:00"
+ok 34 - reject date "2026-04-31 09:00"
+  ---
+  duration_ms: 0.087519
+  type: 'test'
+  ...
+# Subtest: reject date "2026-12-08 24:00"
+ok 35 - reject date "2026-12-08 24:00"
+  ---
+  duration_ms: 0.093598
+  type: 'test'
+  ...
+# Subtest: reject date "2026-12-08 09:60"
+ok 36 - reject date "2026-12-08 09:60"
+  ---
+  duration_ms: 0.053149
+  type: 'test'
+  ...
+# Subtest: reject date ""
+ok 37 - reject date ""
+  ---
+  duration_ms: 0.044706
+  type: 'test'
+  ...
+# Subtest: reject date "   "
+ok 38 - reject date "   "
+  ---
+  duration_ms: 0.052238
+  type: 'test'
+  ...
+# Subtest: reject date null
+ok 39 - reject date null
+  ---
+  duration_ms: 0.05416
+  type: 'test'
+  ...
+# Subtest: reject date undefined
+ok 40 - reject date undefined
+  ---
+  duration_ms: 0.046559
+  type: 'test'
+  ...
+# Subtest: reject date 123
+ok 41 - reject date 123
+  ---
+  duration_ms: 0.041832
+  type: 'test'
+  ...
+# Subtest: reject date "2026-12-08 09:00\\n"
+ok 42 - reject date "2026-12-08 09:00\\n"
+  ---
+  duration_ms: 0.041892
+  type: 'test'
+  ...
+# Subtest: deterministic and increasing timestamps
+ok 43 - deterministic and increasing timestamps
+  ---
+  duration_ms: 0.174339
+  type: 'test'
+  ...
+# Subtest: sample has eight visits; record 7 has no parse issues
+ok 44 - sample has eight visits; record 7 has no parse issues
+  ---
+  duration_ms: 0.369557
+  type: 'test'
+  ...
+# Subtest: reject JSON ""
+ok 45 - reject JSON ""
+  ---
+  duration_ms: 0.095291
+  type: 'test'
+  ...
+# Subtest: reject JSON "  "
+ok 46 - reject JSON "  "
+  ---
+  duration_ms: 0.062253
+  type: 'test'
+  ...
+# Subtest: reject JSON "{"
+ok 47 - reject JSON "{"
+  ---
+  duration_ms: 0.096883
+  type: 'test'
+  ...
+# Subtest: reject JSON "{}"
+ok 48 - reject JSON "{}"
+  ---
+  duration_ms: 0.055693
+  type: 'test'
+  ...
+# Subtest: reject JSON "\\"hello\\""
+ok 49 - reject JSON "\\"hello\\""
+  ---
+  duration_ms: 0.050065
+  type: 'test'
+  ...
+# Subtest: reject JSON null
+ok 50 - reject JSON null
+  ---
+  duration_ms: 0.045868
+  type: 'test'
+  ...
+# Subtest: empty array is valid
+ok 51 - empty array is valid
+  ---
+  duration_ms: 0.10103
+  type: 'test'
+  ...
+# Subtest: raw unchanged and bad date recorded
+ok 52 - raw unchanged and bad date recorded
+  ---
+  duration_ms: 0.366984
+  type: 'test'
+  ...
+# Subtest: fetch success
+ok 53 - fetch success
+  ---
+  duration_ms: 0.270651
+  type: 'test'
+  ...
+# Subtest: network and HTTP failure use matching embedded sample
+ok 54 - network and HTTP failure use matching embedded sample
+  ---
+  duration_ms: 0.737692
+  type: 'test'
+  ...
+# Subtest: malformed fetched data reports error instead of masking it
+ok 55 - malformed fetched data reports error instead of masking it
+  ---
+  duration_ms: 0.181498
+  type: 'test'
+  ...
+# Subtest: sample flags only Ali visits 1 and 2 in both directions
+ok 56 - sample flags only Ali visits 1 and 2 in both directions
+  ---
+  duration_ms: 4.145649
+  type: 'test'
+  ...
+# Subtest: partial overlap flags both visits regardless of input order
+ok 57 - partial overlap flags both visits regardless of input order
+  ---
+  duration_ms: 1.058948
+  type: 'test'
+  ...
+# Subtest: touching endpoints and positive gaps are not conflicts
+ok 58 - touching endpoints and positive gaps are not conflicts
+  ---
+  duration_ms: 0.470377
+  type: 'test'
+  ...
+# Subtest: nested non-adjacent visits all conflict with the containing interval
+ok 59 - nested non-adjacent visits all conflict with the containing interval
+  ---
+  duration_ms: 0.521021
+  type: 'test'
+  ...
+# Subtest: identical intervals and equal starts flag every pair exactly once
+ok 60 - identical intervals and equal starts flag every pair exactly once
+  ---
+  duration_ms: 0.44556
+  type: 'test'
+  ...
+# Subtest: overlap chains do not flag non-overlapping endpoints
+ok 61 - overlap chains do not flag non-overlapping endpoints
+  ---
+  duration_ms: 1.518809
+  type: 'test'
+  ...
+# Subtest: different staff and case-distinct staff do not conflict; trimmed names do
+ok 62 - different staff and case-distinct staff do not conflict; trimmed names do
+  ---
+  duration_ms: 0.476365
+  type: 'test'
+  ...
+# Subtest: different cities do not prevent same-staff overlap detection
+ok 63 - different cities do not prevent same-staff overlap detection
+  ---
+  duration_ms: 1.112617
+  type: 'test'
+  ...
+# Subtest: cross-midnight overlaps are detected across start-date sections
+ok 64 - cross-midnight overlaps are detected across start-date sections
+  ---
+  duration_ms: 2.669783
+  type: 'test'
+  ...
+# Subtest: cross-midnight touching and separate dates are not conflicts
+ok 65 - cross-midnight touching and separate dates are not conflicts
+  ---
+  duration_ms: 0.479691
+  type: 'test'
+  ...
+# Subtest: invalid records including both duplicate IDs are excluded
+ok 66 - invalid records including both duplicate IDs are excluded
+  ---
+  duration_ms: 0.303549
+  type: 'test'
+  ...
+# Subtest: empty, single and all-invalid schedules have no overlaps
+ok 67 - empty, single and all-invalid schedules have no overlaps
+  ---
+  duration_ms: 0.136692
+  type: 'test'
+  ...
+# Subtest: analysis does not mutate schedules, visit objects or errors
+ok 68 - analysis does not mutate schedules, visit objects or errors
+  ---
+  duration_ms: 0.466141
+  type: 'test'
+  ...
+# Subtest: conflict lists are numerically sorted, unique and fresh on every analysis
+ok 69 - conflict lists are numerically sorted, unique and fresh on every analysis
+  ---
+  duration_ms: 0.246355
+  type: 'test'
+  ...
+# Subtest: sample schedules and invalid record 7
+ok 70 - sample schedules and invalid record 7
+  ---
+  duration_ms: 3.583016
+  type: 'test'
+  ...
+# Subtest: unsorted input sorts and sorted input remains ordered
+ok 71 - unsorted input sorts and sorted input remains ordered
+  ---
+  duration_ms: 0.331511
+  type: 'test'
+  ...
+# Subtest: start ties use end then id for all six permutations
+ok 72 - start ties use end then id for all six permutations
+  ---
+  duration_ms: 0.380253
+  type: 'test'
+  ...
+# Subtest: dates group and sort across days
+ok 73 - dates group and sort across days
+  ---
+  duration_ms: 0.238233
+  type: 'test'
+  ...
+# Subtest: midnight crossing uses start date and displays end date
+ok 74 - midnight crossing uses start date and displays end date
+  ---
+  duration_ms: 0.217603
+  type: 'test'
+  ...
+# Subtest: staff groups trim names, preserve case, and separate identical times
+ok 75 - staff groups trim names, preserve case, and separate identical times
+  ---
+  duration_ms: 1.113098
+  type: 'test'
+  ...
+# Subtest: staff order compares Unicode code points, not locale or UTF-16 units
+ok 76 - staff order compares Unicode code points, not locale or UTF-16 units
+  ---
+  duration_ms: 0.280545
+  type: 'test'
+  ...
+# Subtest: invalid staff records retain original order and errors
+ok 77 - invalid staff records retain original order and errors
+  ---
+  duration_ms: 0.278652
+  type: 'test'
+  ...
+# Subtest: missing blank non-string staff and non-object records are unassigned
+ok 78 - missing blank non-string staff and non-object records are unassigned
+  ---
+  duration_ms: 0.680037
+  type: 'test'
+  ...
+# Subtest: duplicate IDs remain invalid in their staff sections
+ok 79 - duplicate IDs remain invalid in their staff sections
+  ---
+  duration_ms: 0.7229
+  type: 'test'
+  ...
+# Subtest: all invalid records have no timeline
+ok 80 - all invalid records have no timeline
+  ---
+  duration_ms: 0.281046
+  type: 'test'
+  ...
+# Subtest: single visit and empty input
+ok 81 - single visit and empty input
+  ---
+  duration_ms: 0.180287
+  type: 'test'
+  ...
+# Subtest: scheduler does not mutate input or visit objects
+ok 82 - scheduler does not mutate input or visit objects
+  ---
+  duration_ms: 0.544176
+  type: 'test'
+  ...
+# Subtest: formatting uses fixed UTC timestamps independent of timezone
+ok 83 - formatting uses fixed UTC timestamps independent of timezone
+  ---
+  duration_ms: 0.184153
+  type: 'test'
+  ...
+# Subtest: Node test runner executes ES modules
+ok 84 - Node test runner executes ES modules
+  ---
+  duration_ms: 0.812754
+  type: 'test'
+  ...
+# Subtest: status options are exactly Pending, Done and Late and frozen
+ok 85 - status options are exactly Pending, Done and Late and frozen
+  ---
+  duration_ms: 2.058728
+  type: 'test'
+  ...
+# Subtest: valid visits start Pending regardless of uploaded status
+ok 86 - valid visits start Pending regardless of uploaded status
+  ---
+  duration_ms: 1.070245
+  type: 'test'
+  ...
+# Subtest: Pending can become Done
+ok 87 - Pending can become Done
+  ---
+  duration_ms: 0.332623
+  type: 'test'
+  ...
+# Subtest: Pending can become Late
+ok 88 - Pending can become Late
+  ---
+  duration_ms: 0.214297
+  type: 'test'
+  ...
+# Subtest: Done, Late and Pending replace each other, including repeated changes
+ok 89 - Done, Late and Pending replace each other, including repeated changes
+  ---
+  duration_ms: 0.239294
+  type: 'test'
+  ...
+# Subtest: multiple staff and visit IDs have independent status
+ok 90 - multiple staff and visit IDs have independent status
+  ---
+  duration_ms: 0.299714
+  type: 'test'
+  ...
+# Subtest: invalid and unknown IDs cannot receive status
+ok 91 - invalid and unknown IDs cannot receive status
+  ---
+  duration_ms: 0.365361
+  type: 'test'
+  ...
+# Subtest: duplicate IDs cannot receive status even if one record otherwise valid
+ok 92 - duplicate IDs cannot receive status even if one record otherwise valid
+  ---
+  duration_ms: 0.233326
+  type: 'test'
+  ...
+# Subtest: unsupported status values are rejected without changing state
+ok 93 - unsupported status values are rejected without changing state
+  ---
+  duration_ms: 0.428465
+  type: 'test'
+  ...
+# Subtest: new datasets have independent status stores even with reused IDs
+ok 94 - new datasets have independent status stores even with reused IDs
+  ---
+  duration_ms: 0.58098
+  type: 'test'
+  ...
+# Subtest: status changes do not mutate validated input objects
+ok 95 - status changes do not mutate validated input objects
+  ---
+  duration_ms: 0.528733
+  type: 'test'
+  ...
+# Subtest: empty and all-invalid datasets reject updates
+ok 96 - empty and all-invalid datasets reject updates
+  ---
+  duration_ms: 0.242809
+  type: 'test'
+  ...
+# Subtest: default sample totals include invalid record and distinct overlap and travel flags
+ok 97 - default sample totals include invalid record and distinct overlap and travel flags
+  ---
+  duration_ms: 3.126129
+  type: 'test'
+  ...
+# Subtest: Done and Late immediately change counts including valid flagged visits
+ok 98 - Done and Late immediately change counts including valid flagged visits
+  ---
+  duration_ms: 0.849077
+  type: 'test'
+  ...
+# Subtest: changing status removes old count; Pending is neither Done nor Late
+ok 99 - changing status removes old count; Pending is neither Done nor Late
+  ---
+  duration_ms: 0.406182
+  type: 'test'
+  ...
+# Subtest: all staff share a daily row and dates are ordered regardless of input order
+ok 100 - all staff share a daily row and dates are ordered regardless of input order
+  ---
+  duration_ms: 4.65328
+  type: 'test'
+  ...
+# Subtest: UTC start date determines summary even for a midnight crossing
+ok 101 - UTC start date determines summary even for a midnight crossing
+  ---
+  duration_ms: 0.314305
+  type: 'test'
+  ...
+# Subtest: overlap-only, travel-only and dual flags count each record once
+ok 102 - overlap-only, travel-only and dual flags count each record once
+  ---
+  duration_ms: 0.417609
+  type: 'test'
+  ...
+# Subtest: invalid records with start dates include missing staff and invalid ends
+ok 103 - invalid records with start dates include missing staff and invalid ends
+  ---
+  duration_ms: 0.294055
+  type: 'test'
+  ...
+# Subtest: invalid records without usable start date go into unknown date bucket
+ok 104 - invalid records without usable start date go into unknown date bucket
+  ---
+  duration_ms: 0.21584
+  type: 'test'
+  ...
+# Subtest: duplicate IDs count as separate invalid records and cannot contribute status
+ok 105 - duplicate IDs count as separate invalid records and cannot contribute status
+  ---
+  duration_ms: 0.640088
+  type: 'test'
+  ...
+# Subtest: invalid records cannot count as Done or Late even with a supplied status
+ok 106 - invalid records cannot count as Done or Late even with a supplied status
+  ---
+  duration_ms: 0.589584
+  type: 'test'
+  ...
+# Subtest: empty dataset produces no dated or undated totals
+ok 107 - empty dataset produces no dated or undated totals
+  ---
+  duration_ms: 0.272834
+  type: 'test'
+  ...
+# Subtest: all-invalid datasets still produce daily and unknown-date totals
+ok 108 - all-invalid datasets still produce daily and unknown-date totals
+  ---
+  duration_ms: 0.136412
+  type: 'test'
+  ...
+# Subtest: timestamp zero is a usable date rather than an unknown date
+ok 109 - timestamp zero is a usable date rather than an unknown date
+  ---
+  duration_ms: 0.271472
+  type: 'test'
+  ...
+# Subtest: summary is repeatable, returns fresh buckets and leaves input and flags unchanged
+ok 110 - summary is repeatable, returns fresh buckets and leaves input and flags unchanged
+  ---
+  duration_ms: 0.868947
+  type: 'test'
+  ...
+# Subtest: sum of dated and unknown totals equals dataset length with no double counting
+ok 111 - sum of dated and unknown totals equals dataset length with no double counting
+  ---
+  duration_ms: 0.422976
+  type: 'test'
+  ...
+# Subtest: sample flags only Ali visits 2 and 3 for the 30-minute intercity gap
+ok 112 - sample flags only Ali visits 2 and 3 for the 30-minute intercity gap
+  ---
+  duration_ms: 6.897893
+  type: 'test'
+  ...
+# Subtest: 30-minute gap flags both visits and ignores input order
+ok 113 - 30-minute gap flags both visits and ignores input order
+  ---
+  duration_ms: 1.145586
+  type: 'test'
+  ...
+# Subtest: 59 minutes is below the travel threshold
+ok 114 - 59 minutes is below the travel threshold
+  ---
+  duration_ms: 0.421885
+  type: 'test'
+  ...
+# Subtest: exactly 60 minutes is allowed
+ok 115 - exactly 60 minutes is allowed
+  ---
+  duration_ms: 0.64169
+  type: 'test'
+  ...
+# Subtest: 61 minutes and longer gaps are allowed
+ok 116 - 61 minutes and longer gaps are allowed
+  ---
+  duration_ms: 0.656182
+  type: 'test'
+  ...
+# Subtest: zero-minute intercity gap is flagged without an overlap
+ok 117 - zero-minute intercity gap is flagged without an overlap
+  ---
+  duration_ms: 0.710572
+  type: 'test'
+  ...
+# Subtest: negative intercity gaps retain independent overlap and travel flags
+ok 118 - negative intercity gaps retain independent overlap and travel flags
+  ---
+  duration_ms: 0.849318
+  type: 'test'
+  ...
+# Subtest: same city including case and whitespace differences has no travel flag
+ok 119 - same city including case and whitespace differences has no travel flag
+  ---
+  duration_ms: 0.307596
+  type: 'test'
+  ...
+# Subtest: different staff and case-distinct staff are separate; trimmed staff names group
+ok 120 - different staff and case-distinct staff are separate; trimmed staff names group
+  ---
+  duration_ms: 0.552007
+  type: 'test'
+  ...
+# Subtest: cross-midnight travel uses actual timestamps including a visit spanning midnight
+ok 121 - cross-midnight travel uses actual timestamps including a visit spanning midnight
+  ---
+  duration_ms: 0.65511
+  type: 'test'
+  ...
+# Subtest: same-staff visits on different dates with a long gap are not flagged
+ok 122 - same-staff visits on different dates with a long gap are not flagged
+  ---
+  duration_ms: 0.556774
+  type: 'test'
+  ...
+# Subtest: invalid records and duplicate IDs do not interrupt consecutive valid visits
+ok 123 - invalid records and duplicate IDs do not interrupt consecutive valid visits
+  ---
+  duration_ms: 0.490136
+  type: 'test'
+  ...
+# Subtest: only consecutive visits are compared, not all overlapping pairs
+ok 124 - only consecutive visits are compared, not all overlapping pairs
+  ---
+  duration_ms: 0.625556
+  type: 'test'
+  ...
+# Subtest: middle visit can have two travel warnings in chronological pair order
+ok 125 - middle visit can have two travel warnings in chronological pair order
+  ---
+  duration_ms: 0.457217
+  type: 'test'
+  ...
+# Subtest: equal starts use the existing end-time and ID tie breaks
+ok 126 - equal starts use the existing end-time and ID tie breaks
+  ---
+  duration_ms: 0.325462
+  type: 'test'
+  ...
+# Subtest: empty, single and all-invalid schedules have no travel flags
+ok 127 - empty, single and all-invalid schedules have no travel flags
+  ---
+  duration_ms: 0.616412
+  type: 'test'
+  ...
+# Subtest: travel analysis does not mutate input and returns fresh results
+ok 128 - travel analysis does not mutate input and returns fresh results
+  ---
+  duration_ms: 0.525929
+  type: 'test'
+  ...
+# Subtest: renders sample staff schedules, dates, IDs and invalid error
+ok 129 - renders sample staff schedules, dates, IDs and invalid error
+  ---
+  duration_ms: 11.479198
+  type: 'test'
+  ...
+# Subtest: renders literal HTML-like staff and client text, count grammar, empty and errors
+ok 130 - renders literal HTML-like staff and client text, count grammar, empty and errors
+  ---
+  duration_ms: 1.202771
+  type: 'test'
+  ...
+# Subtest: travel warnings use literal city text and distinguish overlap from available time
+ok 131 - travel warnings use literal city text and distinguish overlap from available time
+  ---
+  duration_ms: 0.908776
+  type: 'test'
+  ...
+# Subtest: daily summary table has labelled columns, sorted dates and a final unknown-date row
+ok 132 - daily summary table has labelled columns, sorted dates and a final unknown-date row
+  ---
+  duration_ms: 1.295638
+  type: 'test'
+  ...
+# Subtest: valid record passes; unknown field ignored
+ok 133 - valid record passes; unknown field ignored
+  ---
+  duration_ms: 1.941655
+  type: 'test'
+  ...
+# Subtest: missing id
+ok 134 - missing id
+  ---
+  duration_ms: 0.495594
+  type: 'test'
+  ...
+# Subtest: missing staff
+ok 135 - missing staff
+  ---
+  duration_ms: 0.190401
+  type: 'test'
+  ...
+# Subtest: missing client
+ok 136 - missing client
+  ---
+  duration_ms: 0.160728
+  type: 'test'
+  ...
+# Subtest: missing city
+ok 137 - missing city
+  ---
+  duration_ms: 0.288147
+  type: 'test'
+  ...
+# Subtest: missing start
+ok 138 - missing start
+  ---
+  duration_ms: 0.261277
+  type: 'test'
+  ...
+# Subtest: missing end
+ok 139 - missing end
+  ---
+  duration_ms: 0.229469
+  type: 'test'
+  ...
+# Subtest: staff null: MISSING_FIELD
+ok 140 - staff null: MISSING_FIELD
+  ---
+  duration_ms: 0.919081
+  type: 'test'
+  ...
+# Subtest: staff undefined: MISSING_FIELD
+ok 141 - staff undefined: MISSING_FIELD
+  ---
+  duration_ms: 0.442095
+  type: 'test'
+  ...
+# Subtest: client : EMPTY_FIELD
+ok 142 - client : EMPTY_FIELD
+  ---
+  duration_ms: 0.651004
+  type: 'test'
+  ...
+# Subtest: city   : EMPTY_FIELD
+ok 143 - city   : EMPTY_FIELD
+  ---
+  duration_ms: 1.38456
+  type: 'test'
+  ...
+# Subtest: id 1: WRONG_TYPE
+ok 144 - id 1: WRONG_TYPE
+  ---
+  duration_ms: 0.127799
+  type: 'test'
+  ...
+# Subtest: id 1.5: WRONG_TYPE
+ok 145 - id 1.5: WRONG_TYPE
+  ---
+  duration_ms: 0.092427
+  type: 'test'
+  ...
+# Subtest: id 0: WRONG_TYPE
+ok 146 - id 0: WRONG_TYPE
+  ---
+  duration_ms: 0.081811
+  type: 'test'
+  ...
+# Subtest: id -1: WRONG_TYPE
+ok 147 - id -1: WRONG_TYPE
+  ---
+  duration_ms: 0.073769
+  type: 'test'
+  ...
+# Subtest: staff 1: WRONG_TYPE
+ok 148 - staff 1: WRONG_TYPE
+  ---
+  duration_ms: 0.187707
+  type: 'test'
+  ...
+# Subtest: start bad: INVALID_DATE
+ok 149 - start bad: INVALID_DATE
+  ---
+  duration_ms: 0.157934
+  type: 'test'
+  ...
+# Subtest: end bad: INVALID_DATE
+ok 150 - end bad: INVALID_DATE
+  ---
+  duration_ms: 0.104414
+  type: 'test'
+  ...
+# Subtest: start 2026-02-30 09:00: INVALID_DATE
+ok 151 - start 2026-02-30 09:00: INVALID_DATE
+  ---
+  duration_ms: 0.098866
+  type: 'test'
+  ...
+# Subtest: end 2026-12-08 24:00: INVALID_DATE
+ok 152 - end 2026-12-08 24:00: INVALID_DATE
+  ---
+  duration_ms: 0.10157
+  type: 'test'
+  ...
+# Subtest: end 2026-12-08 08:59: END_NOT_AFTER_START
+ok 153 - end 2026-12-08 08:59: END_NOT_AFTER_START
+  ---
+  duration_ms: 0.110443
+  type: 'test'
+  ...
+# Subtest: end 2026-12-08 09:00: END_NOT_AFTER_START
+ok 154 - end 2026-12-08 09:00: END_NOT_AFTER_START
+  ---
+  duration_ms: 0.098446
+  type: 'test'
+  ...
+# Subtest: one minute duration valid
+ok 155 - one minute duration valid
+  ---
+  duration_ms: 0.171394
+  type: 'test'
+  ...
+# Subtest: both dates bad, no chronology error
+ok 156 - both dates bad, no chronology error
+  ---
+  duration_ms: 0.163873
+  type: 'test'
+  ...
+# Subtest: multiple errors reported
+ok 157 - multiple errors reported
+  ---
+  duration_ms: 0.140408
+  type: 'test'
+  ...
+# Subtest: invalid record null
+ok 158 - invalid record null
+  ---
+  duration_ms: 0.137724
+  type: 'test'
+  ...
+# Subtest: invalid record []
+ok 159 - invalid record []
+  ---
+  duration_ms: 0.089924
+  type: 'test'
+  ...
+# Subtest: invalid record "text"
+ok 160 - invalid record "text"
+  ---
+  duration_ms: 0.078216
+  type: 'test'
+  ...
+# Subtest: invalid record 12
+ok 161 - invalid record 12
+  ---
+  duration_ms: 0.084835
+  type: 'test'
+  ...
+# Subtest: input not mutated
+ok 162 - input not mutated
+  ---
+  duration_ms: 0.410648
+  type: 'test'
+  ...
+# Subtest: sample only id 7 invalid
+ok 163 - sample only id 7 invalid
+  ---
+  duration_ms: 0.494953
+  type: 'test'
+  ...
+# Subtest: 2 duplicate ids all flagged
+ok 164 - 2 duplicate ids all flagged
+  ---
+  duration_ms: 0.304931
+  type: 'test'
+  ...
+# Subtest: 3 duplicate ids all flagged
+ok 165 - 3 duplicate ids all flagged
+  ---
+  duration_ms: 0.18915
+  type: 'test'
+  ...
+# Subtest: order preserved, mixed counts, empty list
+ok 166 - order preserved, mixed counts, empty list
+  ---
+  duration_ms: 0.235779
+  type: 'test'
+  ...
+# Subtest: package and application versions match SemVer
+ok 167 - package and application versions match SemVer
+  ---
+  duration_ms: 1.111436
+  type: 'test'
+  ...
+1..167
+# tests 167
+# suites 0
+# pass 167
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 421.822472

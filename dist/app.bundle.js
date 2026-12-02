@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 // js/version.js
-const APP_VERSION = "0.7.0";
+const APP_VERSION = "1.0.0";
 
 // js/loader.js
 function parseDateTime(str) {
