@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 // js/version.js
-const APP_VERSION = "0.6.0";
+const APP_VERSION = "0.7.0";
 
 // js/loader.js
 function parseDateTime(str) {
@@ -281,7 +281,37 @@ function buildDailySummary(visits, statuses, overlaps, travelGaps) {
   return { days: [...days.values()].sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0), undated };
 }
 
+// js/filters.js
+// Presentation-only filters: preserve original schedules and conflict maps.
+const ALL_STAFF = 'all';
+const UNASSIGNED_STAFF = 'unassigned';
+function staffFilterValue(name) { return `staff:${name}`; }
+
+function staffFilterOptions(schedules) {
+  return [
+    { value: ALL_STAFF, label: 'All staff' },
+    ...schedules.staff.map(({ name }) => ({ value: staffFilterValue(name), label: name })),
+    ...(schedules.unassigned.length ? [{ value: UNASSIGNED_STAFF, label: 'Unassigned invalid records' }] : [])
+  ];
+}
+
+function filterSchedules(schedules, overlaps, travelGaps, staffValue = ALL_STAFF, flaggedOnly = false) {
+  const includeVisit = visit => !flaggedOnly || !visit.valid || overlaps.has(visit.id) || travelGaps.has(visit.id);
+  const staff = schedules.staff
+    .filter(group => staffValue === ALL_STAFF || staffValue === staffFilterValue(group.name))
+    .map(group => ({
+      name: group.name,
+      days: group.days.map(day => ({ date: day.date, visits: day.visits.filter(includeVisit) })).filter(day => day.visits.length),
+      invalid: group.invalid.filter(includeVisit)
+    }))
+    .filter(group => group.days.length || group.invalid.length);
+  const unassigned = staffValue === ALL_STAFF || staffValue === UNASSIGNED_STAFF ? schedules.unassigned.filter(includeVisit) : [];
+  const visibleCount = staff.reduce((count, group) => count + group.invalid.length + group.days.reduce((sum, day) => sum + day.visits.length, 0), unassigned.length);
+  return { staff, unassigned, visibleCount };
+}
+
 // js/ui.js
+
 
 
 
@@ -331,7 +361,7 @@ function renderDailySummary(result) {
     return;
   }
   const table = appendScheduleText(root, 'table', '');
-  appendScheduleText(table, 'caption', 'All staff — by visit start date');
+  appendScheduleText(table, 'caption', 'All staff — by visit start date (unfiltered dataset)');
   const head = appendScheduleText(appendScheduleText(table, 'thead', ''), 'tr', '');
   for (const name of ['Date', 'Total', 'Done', 'Late', 'Flagged']) {
     appendScheduleText(head, 'th', name).scope = 'col';
@@ -368,12 +398,36 @@ function renderResult(result) {
   document.getElementById('count').textContent = `${visits.length} ${visits.length === 1 ? 'visit' : 'visits'}`;
   document.getElementById('validation-count').textContent = `${validCount} valid, ${visits.length - validCount} invalid`;
   document.getElementById('error').textContent = result.ok ? '' : result.error;
-  const root = document.getElementById('visits');
-  root.textContent = '';
   renderDailySummary(result);
+  renderFilterOptions(result);
+  renderSchedules(result);
+}
+
+function renderFilterOptions(result) {
+  const select = document.getElementById('staff-filter');
+  const flagged = document.getElementById('flagged-only');
+  const reset = document.getElementById('reset-filters');
+  select.textContent = '';
+  for (const item of staffFilterOptions(result.ok ? result.schedules : { staff: [], unassigned: [] })) {
+    appendScheduleText(select, 'option', item.label).value = item.value;
+  }
+  select.value = ALL_STAFF;
+  flagged.checked = false;
+  select.disabled = flagged.disabled = reset.disabled = !result.ok || !result.visits.length;
+}
+
+// Filters affect schedules only; summaries and statuses retain the full dataset.
+function renderSchedules(result, staffValue = ALL_STAFF, flaggedOnly = false) {
+  const root = document.getElementById('visits');
+  const visible = document.getElementById('visible-count');
+  root.textContent = '';
+  visible.textContent = '';
   if (!result.ok) return;
-  if (!visits.length) { appendScheduleText(root, 'p', 'No visits'); return; }
-  for (const staff of result.schedules.staff) {
+  const filtered = filterSchedules(result.schedules, result.overlaps, result.travelGaps, staffValue, flaggedOnly);
+  visible.textContent = `Showing ${filtered.visibleCount} of ${result.visits.length} records`;
+  if (!result.visits.length) { appendScheduleText(root, 'p', 'No visits'); return; }
+  if (!filtered.visibleCount) { appendScheduleText(root, 'p', 'No visits match the selected filters'); return; }
+  for (const staff of filtered.staff) {
     const section = appendScheduleText(root, 'section', '');
     appendScheduleText(section, 'h2', staff.name);
     for (const day of staff.days) {
@@ -398,10 +452,10 @@ function renderResult(result) {
     }
     renderInvalidList(section, staff.invalid, 'Invalid records');
   }
-  if (result.schedules.unassigned.length) {
+  if (filtered.unassigned.length) {
     const section = appendScheduleText(root, 'section', '');
     appendScheduleText(section, 'h2', 'Unassigned invalid records');
-    renderInvalidList(section, result.schedules.unassigned, 'Invalid records');
+    renderInvalidList(section, filtered.unassigned, 'Invalid records');
   }
 }
 
@@ -414,7 +468,7 @@ function renderResult(result) {
 
 
 function renderValidated(result) {
-  if (!result.ok) { renderResult(result); return; }
+  if (!result.ok) { renderResult(result); return result; }
   const visits = validateVisits(result.visits);
   const schedules = buildSchedules(visits);
   const statuses = createStatusStore(visits);
@@ -425,12 +479,20 @@ function renderValidated(result) {
     return true;
   };
   renderResult(view);
+  return view;
 }
 
 async function initialize() {
   renderVersion();
   const upload = document.getElementById('upload');
-  renderValidated(await loadVisits());
+  let view = renderValidated(await loadVisits());
+  const staffFilter = document.getElementById('staff-filter');
+  const flaggedFilter = document.getElementById('flagged-only');
+  const resetFilters = document.getElementById('reset-filters');
+  const applyFilters = () => renderSchedules(view, staffFilter.value, flaggedFilter.checked);
+  staffFilter.addEventListener('change', applyFilters);
+  flaggedFilter.addEventListener('change', applyFilters);
+  resetFilters.addEventListener('click', () => { renderFilterOptions(view); applyFilters(); });
   upload.disabled = false;
   let requestId = 0;
   upload.addEventListener('change', async () => {
@@ -440,7 +502,7 @@ async function initialize() {
     let result;
     try { result = parseVisitsJson(await file.text()); }
     catch { result = { ok: false, error: 'Unable to read file' }; }
-    if (current === requestId) renderValidated({ ...result, source: 'uploaded' });
+    if (current === requestId) view = renderValidated({ ...result, source: 'uploaded' });
   });
 }
 

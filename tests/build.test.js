@@ -14,7 +14,7 @@ test('bundle starts with no fetch and validates embedded sample', async () => {
   assert.equal(elements.count.textContent, '8 visits');
   assert.equal(elements.source.textContent, 'Source: embedded sample');
   assert.equal(elements['validation-count'].textContent, '7 valid, 1 invalid');
-  assert.equal(elements.version.textContent, 'v0.6.0');
+  assert.equal(elements.version.textContent, 'v0.7.0');
   assert.deepEqual(elements.visits.children.map(s => s.children[0].textContent), ['Ali', 'Mei Ling', 'Ravi']);
   const texts = node => [node.textContent, ...node.children.flatMap(texts)];
   assert.deepEqual(texts(elements.visits).filter(t=>t.startsWith('Overlap —')), ['Overlap — conflicting visit IDs: 2', 'Overlap — conflicting visit IDs: 1']);
@@ -28,6 +28,12 @@ test('bundle starts with no fetch and validates embedded sample', async () => {
   controls[1].value='Done'; controls[1].change();
   assert.deepEqual(rows()[0],['2026-12-08','6','1','0','3']);
   controls[1].value='Late'; controls[1].change();
+  assert.deepEqual(rows()[0],['2026-12-08','6','0','1','3']);
+  elements['flagged-only'].checked=true; elements['flagged-only'].change();
+  assert.equal(elements['visible-count'].textContent,'Showing 4 of 8 records');
+  elements['staff-filter'].value='staff:Ali'; elements['staff-filter'].change();
+  assert.equal(elements['visible-count'].textContent,'Showing 3 of 8 records');
+  assert.equal(descendants(elements.visits).filter(n=>n.tag==='select')[1].value,'Late');
   assert.deepEqual(rows()[0],['2026-12-08','6','0','1','3']);
 });
 test('HTML uses local classic bundle', () => {

@@ -20,3 +20,21 @@ footer { color: #526475; }
 #daily-summary caption { text-align: left; color: #526475; }
 .visit-status { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .35rem 0; font-size: .9rem; }
 .visit-status select { font: inherit; padding: .25rem; }
+.filters { margin-top: 1.5rem; padding: 1rem; border: 1px solid #d4dce4; border-radius: .5rem; background: #f4f7fa; }
+.filters h2 { margin-top: 0; font-size: 1.25rem; }
+.filter-controls { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+.filter-controls select, .filter-controls button { font: inherit; padding: .4rem .65rem; border: 1px solid #8795a1; border-radius: .3rem; background: white; color: inherit; max-width: 100%; }
+.filter-controls select { min-width: 0; }
+.flagged-toggle { display: flex; align-items: center; gap: .35rem; }
+.filter-note { color: #526475; font-size: .9rem; }
+#visible-count { margin-bottom: 0; font-weight: 600; }
+:focus-visible { outline: 3px solid #1766a3; outline-offset: 3px; }
+button:disabled, select:disabled { opacity: .65; }
+@media (max-width: 600px) {
+  body { padding: .5rem; }
+  header, main, footer { padding: .75rem; }
+  #visits section, .filters { padding: .75rem; }
+  .filter-controls { align-items: stretch; flex-direction: column; }
+  #daily-summary th, #daily-summary td { padding: .35rem; font-size: .85rem; }
+  .visit-status select { max-width: 100%; }
+}

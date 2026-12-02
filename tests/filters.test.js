@@ -1,0 +1,38 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { loadVisits, normalizeVisit } from '../js/loader.js';
+import { validateVisits } from '../js/validator.js';
+import { buildSchedules } from '../js/scheduler.js';
+import { detectOverlaps } from '../js/overlap.js';
+import { detectTravelGaps } from '../js/travelGap.js';
+import { ALL_STAFF, UNASSIGNED_STAFF, staffFilterValue, staffFilterOptions, filterSchedules } from '../js/filters.js';
+const sample = buildSchedules(validateVisits((await loadVisits()).visits));
+const overlaps = detectOverlaps(sample), gaps = detectTravelGaps(sample);
+const filter = (staff=ALL_STAFF, flagged=false) => filterSchedules(sample, overlaps, gaps, staff, flagged);
+const ids = view => view.staff.flatMap(s=>[...s.days.flatMap(d=>d.visits),...s.invalid]).map(v=>v.id);
+test('all staff displays all eight sample records',()=>assert.deepEqual(ids(filter()),[1,2,3,4,5,6,8,7]));
+test('staff options follow schedule order',()=>assert.deepEqual(staffFilterOptions(sample).map(o=>o.label),['All staff','Ali','Mei Ling','Ravi']));
+test('one staff displays only matching records',()=>assert.deepEqual(ids(filter(staffFilterValue('Ali'))),[1,2,3]));
+test('flagged only counts both conflict types once and includes invalid',()=>{const view=filter(ALL_STAFF,true);assert.deepEqual(ids(view),[1,2,3,7]);assert.equal(view.visibleCount,4);});
+test('combined filters intersect',()=>{assert.deepEqual(ids(filter(staffFilterValue('Ravi'),true)),[7]);assert.equal(filter(staffFilterValue('Ali'),true).visibleCount,3);});
+test('no match removes empty staff and day headings',()=>{const view=filter(staffFilterValue('Mei Ling'),true);assert.deepEqual(view,{staff:[],unassigned:[],visibleCount:0});});
+test('unknown staff does not accidentally select all',()=>assert.equal(filter(staffFilterValue('Missing')).visibleCount,0));
+test('case-sensitive names stay distinct',()=>assert.equal(filter(staffFilterValue('ali')).visibleCount,0));
+test('unassigned invalid records are filterable without colliding with staff names',()=>{
+ const raw={id:50,staff:'unassigned',client:'A',city:'Ipoh',start:'2026-12-08 09:00',end:'2026-12-08 10:00'};
+ const schedules=buildSchedules(validateVisits([raw,{...raw,id:51,staff:'all'},null].map(normalizeVisit)));
+ const apply=(value,flagged=false)=>filterSchedules(schedules,new Map(),new Map(),value,flagged);
+ assert.equal(apply(UNASSIGNED_STAFF,true).unassigned.length,1);
+ assert.deepEqual(ids(apply(staffFilterValue('unassigned'))),[50]);
+ assert.deepEqual(ids(apply(staffFilterValue('all'))),[51]);
+ assert.equal(apply(ALL_STAFF).visibleCount,3);
+ assert.equal(new Set(staffFilterOptions(schedules).map(o=>o.value)).size,4);
+});
+test('empty schedules produce zero results',()=>assert.deepEqual(filterSchedules({staff:[],unassigned:[]},new Map(),new Map()),{staff:[],unassigned:[],visibleCount:0}));
+test('filtering preserves source arrays, order and conflict maps',()=>{const before=structuredClone({sample,overlaps,gaps});filter(ALL_STAFF,true);filter(staffFilterValue('Ravi'));assert.deepEqual({sample,overlaps,gaps},before);assert.equal(filter().visibleCount,8);});
+test('invalid duplicate IDs remain separate visible records',()=>{
+ const raw={id:50,staff:'Ali',client:'A',city:'Ipoh',start:'2026-12-08 09:00',end:'2026-12-08 10:00'};
+ const schedules=buildSchedules(validateVisits([raw,{...raw}].map(normalizeVisit)));
+ const view=filterSchedules(schedules,new Map(),new Map(),ALL_STAFF,true);
+ assert.equal(view.visibleCount,2);assert.deepEqual(ids(view),[50,50]);
+});

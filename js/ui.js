@@ -3,6 +3,7 @@ import { formatVisitTime } from './scheduler.js';
 import { TRAVEL_GAP_MINUTES } from './travelGap.js';
 import { VISIT_STATUSES } from './statusStore.js';
 import { buildDailySummary } from './summary.js';
+import { ALL_STAFF, staffFilterOptions, filterSchedules } from './filters.js';
 
 export function renderVersion() {
   document.getElementById('version').textContent = `v${APP_VERSION}`;
@@ -48,7 +49,7 @@ export function renderDailySummary(result) {
     return;
   }
   const table = appendScheduleText(root, 'table', '');
-  appendScheduleText(table, 'caption', 'All staff — by visit start date');
+  appendScheduleText(table, 'caption', 'All staff — by visit start date (unfiltered dataset)');
   const head = appendScheduleText(appendScheduleText(table, 'thead', ''), 'tr', '');
   for (const name of ['Date', 'Total', 'Done', 'Late', 'Flagged']) {
     appendScheduleText(head, 'th', name).scope = 'col';
@@ -85,12 +86,36 @@ export function renderResult(result) {
   document.getElementById('count').textContent = `${visits.length} ${visits.length === 1 ? 'visit' : 'visits'}`;
   document.getElementById('validation-count').textContent = `${validCount} valid, ${visits.length - validCount} invalid`;
   document.getElementById('error').textContent = result.ok ? '' : result.error;
-  const root = document.getElementById('visits');
-  root.textContent = '';
   renderDailySummary(result);
+  renderFilterOptions(result);
+  renderSchedules(result);
+}
+
+export function renderFilterOptions(result) {
+  const select = document.getElementById('staff-filter');
+  const flagged = document.getElementById('flagged-only');
+  const reset = document.getElementById('reset-filters');
+  select.textContent = '';
+  for (const item of staffFilterOptions(result.ok ? result.schedules : { staff: [], unassigned: [] })) {
+    appendScheduleText(select, 'option', item.label).value = item.value;
+  }
+  select.value = ALL_STAFF;
+  flagged.checked = false;
+  select.disabled = flagged.disabled = reset.disabled = !result.ok || !result.visits.length;
+}
+
+// Filters affect schedules only; summaries and statuses retain the full dataset.
+export function renderSchedules(result, staffValue = ALL_STAFF, flaggedOnly = false) {
+  const root = document.getElementById('visits');
+  const visible = document.getElementById('visible-count');
+  root.textContent = '';
+  visible.textContent = '';
   if (!result.ok) return;
-  if (!visits.length) { appendScheduleText(root, 'p', 'No visits'); return; }
-  for (const staff of result.schedules.staff) {
+  const filtered = filterSchedules(result.schedules, result.overlaps, result.travelGaps, staffValue, flaggedOnly);
+  visible.textContent = `Showing ${filtered.visibleCount} of ${result.visits.length} records`;
+  if (!result.visits.length) { appendScheduleText(root, 'p', 'No visits'); return; }
+  if (!filtered.visibleCount) { appendScheduleText(root, 'p', 'No visits match the selected filters'); return; }
+  for (const staff of filtered.staff) {
     const section = appendScheduleText(root, 'section', '');
     appendScheduleText(section, 'h2', staff.name);
     for (const day of staff.days) {
@@ -115,9 +140,9 @@ export function renderResult(result) {
     }
     renderInvalidList(section, staff.invalid, 'Invalid records');
   }
-  if (result.schedules.unassigned.length) {
+  if (filtered.unassigned.length) {
     const section = appendScheduleText(root, 'section', '');
     appendScheduleText(section, 'h2', 'Unassigned invalid records');
-    renderInvalidList(section, result.schedules.unassigned, 'Invalid records');
+    renderInvalidList(section, filtered.unassigned, 'Invalid records');
   }
 }

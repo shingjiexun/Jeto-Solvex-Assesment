@@ -86,3 +86,38 @@ test('status controls update daily totals, preserve flags and reset on upload or
     assert.deepEqual(rows(),[['2026-12-08','6','0','0','3'],['2026-12-09','2','0','0','1']]);
   } finally { delete globalThis.document; }
 });
+
+test('combined filters preserve statuses, global totals and original warnings; reset restores all', async()=>{
+ const {elements,document}=fakeDom();globalThis.document=document;
+ const staff=elements['staff-filter'],flagged=elements['flagged-only'];
+ const names=()=>elements.visits.children.map(s=>s.children[0]?.textContent);
+ const controls=()=>descendants(elements.visits).filter(n=>n.tag==='select');
+ const visible=()=>elements['visible-count'].textContent;
+ try {
+  await initialize();assert.equal(visible(),'Showing 8 of 8 records');
+  controls()[1].value='Done';controls()[1].change();
+  staff.value='staff:Mei Ling';staff.change();assert.deepEqual(names(),['Mei Ling']);assert.equal(visible(),'Showing 3 of 8 records');
+  flagged.checked=true;flagged.change();assert.equal(visible(),'Showing 0 of 8 records');assert.ok(texts(elements.visits).includes('No visits match the selected filters'));
+  staff.value='staff:Ali';staff.change();assert.equal(visible(),'Showing 3 of 8 records');assert.equal(controls()[1].value,'Done');
+  assert.equal(texts(elements.visits).filter(t=>t.startsWith('Overlap —')).length,2);
+  controls()[1].value='Late';controls()[1].change();assert.deepEqual(dailyRows(elements['daily-summary'])[0],['2026-12-08','6','0','1','3']);
+  staff.value='all';staff.change();assert.equal(visible(),'Showing 4 of 8 records');assert.deepEqual(names(),['Ali','Ravi']);
+  assert.equal(elements.count.textContent,'8 visits');assert.equal(elements['validation-count'].textContent,'7 valid, 1 invalid');
+  elements['reset-filters'].click();assert.equal(visible(),'Showing 8 of 8 records');assert.equal(controls()[1].value,'Late');assert.equal(flagged.checked,false);
+ } finally{delete globalThis.document;}
+});
+
+test('upload resets filters and statuses, unassigned works, malformed and empty data disable controls',async()=>{
+ const {elements,document}=fakeDom();globalThis.document=document;
+ const staff=elements['staff-filter'],flagged=elements['flagged-only'];
+ const upload=async text=>{elements.upload.files=[{text:async()=>text}];await elements.upload.change();};
+ try{
+  await initialize();staff.value='staff:Ravi';staff.change();flagged.checked=true;flagged.change();
+  await upload(JSON.stringify([{id:1,staff:'<b>x</b>',client:'A',city:'Ipoh',start:'2026-12-08 09:00',end:'2026-12-08 10:00'},null]));
+  assert.equal(staff.value,'all');assert.equal(flagged.checked,false);assert.deepEqual(staff.children.map(o=>o.textContent),['All staff','<b>x</b>','Unassigned invalid records']);
+  assert.equal(descendants(elements.visits).find(n=>n.tag==='select').value,'Pending');
+  staff.value='unassigned';staff.change();assert.equal(elements['visible-count'].textContent,'Showing 1 of 2 records');assert.ok(texts(elements.visits).includes('Unassigned invalid records'));
+  await upload('{');assert.ok(staff.disabled&&flagged.disabled&&elements['reset-filters'].disabled);assert.equal(elements['visible-count'].textContent,'');
+  await upload('[]');assert.ok(staff.disabled);assert.equal(elements['visible-count'].textContent,'Showing 0 of 0 records');
+ }finally{delete globalThis.document;}
+});

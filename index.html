@@ -16,6 +16,17 @@
     <p id="error" role="alert"></p>
     <p id="validation-count"></p>
     <section id="daily-summary" aria-live="polite"></section>
+    <section class="filters" aria-labelledby="filter-heading">
+      <h2 id="filter-heading">Filter schedules</h2>
+      <div class="filter-controls">
+        <label for="staff-filter">Staff</label>
+        <select id="staff-filter" disabled><option value="all">All staff</option></select>
+        <label class="flagged-toggle"><input id="flagged-only" type="checkbox" disabled> Flagged only</label>
+        <button id="reset-filters" type="button" disabled>Reset filters</button>
+      </div>
+      <p class="filter-note">Flagged includes invalid records, overlaps and travel gaps. Daily summary and dataset counts are not filtered.</p>
+      <p id="visible-count" role="status"></p>
+    </section>
     <div id="visits"></div>
     <noscript>JavaScript is required.</noscript>
   </main>
