@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 // js/version.js
-const APP_VERSION = "0.4.0";
+const APP_VERSION = "0.5.0";
 
 // js/loader.js
 function parseDateTime(str) {
@@ -209,6 +209,38 @@ function detectOverlaps(schedules) {
   return conflicts;
 }
 
+// js/travelGap.js
+// Pure R3 analysis of consecutive valid visits in each sorted staff schedule.
+const TRAVEL_GAP_MINUTES = 60;
+
+function detectTravelGaps(schedules) {
+  const conflicts = new Map();
+  const addGap = (id, gap) => {
+    if (!conflicts.has(id)) conflicts.set(id, []);
+    conflicts.get(id).push(gap);
+  };
+
+  for (const staff of schedules.staff) {
+    const visits = staff.days.flatMap(day => day.visits);
+    for (let i = 1; i < visits.length; i++) {
+      const previous = visits[i - 1];
+      const next = visits[i];
+      if (previous.city.trim().toLowerCase() === next.city.trim().toLowerCase()) continue;
+      const gapMinutes = (next.startTs - previous.endTs) / 60000;
+      if (gapMinutes >= TRAVEL_GAP_MINUTES) continue;
+
+      // Negative gaps also indicate insufficient travel time; R2 stays independent.
+      const gap = {
+        previousId: previous.id, nextId: next.id,
+        fromCity: previous.city.trim(), toCity: next.city.trim(), gapMinutes
+      };
+      addGap(previous.id, gap);
+      addGap(next.id, gap);
+    }
+  }
+  return conflicts;
+}
+
 // js/statusStore.js
 // Implemented in a later phase
 
@@ -216,6 +248,7 @@ function detectOverlaps(schedules) {
 // Implemented in a later phase
 
 // js/ui.js
+
 
 
 function renderVersion() {
@@ -274,6 +307,13 @@ function renderResult(result) {
           const flag = appendScheduleText(entry, 'strong', `Overlap — conflicting visit IDs: ${conflicts.join(', ')}`);
           flag.className = 'overlap-flag';
         }
+        for (const gap of result.travelGaps.get(visit.id) ?? []) {
+          const time = gap.gapMinutes < 0
+            ? `${-gap.gapMinutes} min overlap (no travel time)`
+            : `${gap.gapMinutes} min available`;
+          const flag = appendScheduleText(entry, 'strong', `Travel gap — visits ${gap.previousId} → ${gap.nextId}: ${gap.fromCity} → ${gap.toCity}; ${time}; ${TRAVEL_GAP_MINUTES} min required`);
+          flag.className = 'travel-gap-flag';
+        }
       }
     }
     renderInvalidList(section, staff.invalid, 'Invalid records');
@@ -291,11 +331,12 @@ function renderResult(result) {
 
 
 
+
 function renderValidated(result) {
   if (!result.ok) { renderResult(result); return; }
   const visits = validateVisits(result.visits);
   const schedules = buildSchedules(visits);
-  renderResult({ ...result, visits, schedules, overlaps: detectOverlaps(schedules) });
+  renderResult({ ...result, visits, schedules, overlaps: detectOverlaps(schedules), travelGaps: detectTravelGaps(schedules) });
 }
 
 async function initialize() {

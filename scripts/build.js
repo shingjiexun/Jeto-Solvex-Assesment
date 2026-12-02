@@ -3,7 +3,7 @@ import { Script } from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 
-const modules = ['version', 'loader', 'validator', 'scheduler', 'overlap', 'statusStore', 'summary', 'ui', 'app'];
+const modules = ['version', 'loader', 'validator', 'scheduler', 'overlap', 'travelGap', 'statusStore', 'summary', 'ui', 'app'];
 
 // Deliberately supports the project's single-line named imports and declaration exports.
 export function buildBundle(sources) {

@@ -2,13 +2,14 @@ import { loadVisits, parseVisitsJson } from './loader.js';
 import { validateVisits } from './validator.js';
 import { buildSchedules } from './scheduler.js';
 import { detectOverlaps } from './overlap.js';
+import { detectTravelGaps } from './travelGap.js';
 import { renderResult, renderVersion } from './ui.js';
 
 function renderValidated(result) {
   if (!result.ok) { renderResult(result); return; }
   const visits = validateVisits(result.visits);
   const schedules = buildSchedules(visits);
-  renderResult({ ...result, visits, schedules, overlaps: detectOverlaps(schedules) });
+  renderResult({ ...result, visits, schedules, overlaps: detectOverlaps(schedules), travelGaps: detectTravelGaps(schedules) });
 }
 
 export async function initialize() {

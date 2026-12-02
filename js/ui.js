@@ -1,5 +1,6 @@
 import { APP_VERSION } from './version.js';
 import { formatVisitTime } from './scheduler.js';
+import { TRAVEL_GAP_MINUTES } from './travelGap.js';
 
 export function renderVersion() {
   document.getElementById('version').textContent = `v${APP_VERSION}`;
@@ -56,6 +57,13 @@ export function renderResult(result) {
         if (conflicts) {
           const flag = appendScheduleText(entry, 'strong', `Overlap — conflicting visit IDs: ${conflicts.join(', ')}`);
           flag.className = 'overlap-flag';
+        }
+        for (const gap of result.travelGaps.get(visit.id) ?? []) {
+          const time = gap.gapMinutes < 0
+            ? `${-gap.gapMinutes} min overlap (no travel time)`
+            : `${gap.gapMinutes} min available`;
+          const flag = appendScheduleText(entry, 'strong', `Travel gap — visits ${gap.previousId} → ${gap.nextId}: ${gap.fromCity} → ${gap.toCity}; ${time}; ${TRAVEL_GAP_MINUTES} min required`);
+          flag.className = 'travel-gap-flag';
         }
       }
     }
