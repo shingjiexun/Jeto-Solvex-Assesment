@@ -6,17 +6,18 @@ import { loadVisits, normalizeVisit } from '../js/loader.js';
 import { validateVisits } from '../js/validator.js';
 import { buildSchedules } from '../js/scheduler.js';
 import { detectOverlaps } from '../js/overlap.js';
+import { detectTravelGaps } from '../js/travelGap.js';
 const texts = node => [node.textContent, ...node.children.flatMap(texts)];
 function renderValidated(result) {
   const visits = validateVisits(result.visits);
   const schedules = buildSchedules(visits);
-  renderResult({ ...result, visits, schedules, overlaps: detectOverlaps(schedules) });
+  renderResult({ ...result, visits, schedules, overlaps: detectOverlaps(schedules), travelGaps: detectTravelGaps(schedules) });
 }
 test('renders sample staff schedules, dates, IDs and invalid error', async () => {
   const { elements, document } = fakeDom(); globalThis.document = document;
   try {
     renderVersion(); renderValidated(await loadVisits());
-    assert.equal(elements.version.textContent, 'v0.4.0');
+    assert.equal(elements.version.textContent, 'v0.5.0');
     assert.equal(elements.count.textContent, '8 visits');
     assert.equal(elements.source.textContent, 'Source: embedded sample');
     assert.equal(elements['validation-count'].textContent, '7 valid, 1 invalid');
@@ -29,6 +30,13 @@ test('renders sample staff schedules, dates, IDs and invalid error', async () =>
     assert.deepEqual(texts(sections[0]).filter(t=>t.startsWith('Overlap —')), ['Overlap — conflicting visit IDs: 2', 'Overlap — conflicting visit IDs: 1']);
     assert.ok(!texts(sections[1]).some(t=>t.startsWith('Overlap —')));
     assert.ok(!texts(sections[2]).some(t=>t.startsWith('Overlap —')));
+    const warning = 'Travel gap — visits 2 → 3: Ipoh → Kampar; 30 min available; 60 min required';
+    assert.deepEqual(texts(sections[0]).filter(t=>t.startsWith('Travel gap —')), [warning, warning]);
+    assert.ok(!texts(sections[1]).some(t=>t.startsWith('Travel gap —')));
+    assert.ok(!texts(sections[2]).some(t=>t.startsWith('Travel gap —')));
+    const entries = sections[0].children[2].children;
+    assert.ok(texts(entries[1]).some(t=>t.startsWith('Overlap —')));
+    assert.ok(texts(entries[1]).includes(warning));
   } finally { delete globalThis.document; }
 });
 test('renders literal HTML-like staff and client text, count grammar, empty and errors', () => {
@@ -50,5 +58,18 @@ test('renders literal HTML-like staff and client text, count grammar, empty and 
     assert.equal(elements.count.textContent,'0 visits');
     assert.equal(elements.source.textContent,'Source: uploaded');
     assert.equal(elements.visits.children.length,0);
+  } finally { delete globalThis.document; }
+});
+
+test('travel warnings use literal city text and distinguish overlap from available time', () => {
+  const { elements, document } = fakeDom(); globalThis.document = document;
+  try {
+    const a = {id:1,staff:'Ali',client:'A',city:'<b>x</b>',start:'2026-12-08 09:00',end:'2026-12-08 10:00'};
+    const b = {...a,id:2,city:'Ipoh',start:'2026-12-08 09:30',end:'2026-12-08 10:30'};
+    renderValidated({ok:true,source:'uploaded',visits:[a,b].map(normalizeVisit)});
+    const expected = 'Travel gap — visits 1 → 2: <b>x</b> → Ipoh; 30 min overlap (no travel time); 60 min required';
+    assert.deepEqual(texts(elements.visits).filter(t=>t.startsWith('Travel gap —')),[expected,expected]);
+    assert.equal(texts(elements.visits).filter(t=>t.startsWith('Overlap —')).length,2);
+    assert.equal(elements['validation-count'].textContent,'2 valid, 0 invalid');
   } finally { delete globalThis.document; }
 });

@@ -14,7 +14,9 @@ test('initialization and upload share parsing, validation and schedule rebuildin
     assert.equal(elements['validation-count'].textContent,'7 valid, 1 invalid');
     assert.deepEqual(names(),['Ali','Mei Ling','Ravi']);
     assert.equal(texts(elements.visits).filter(t=>t.startsWith('Overlap —')).length,2);
+    assert.equal(texts(elements.visits).filter(t=>t.startsWith('Travel gap —')).length,2);
     await upload('[{}]');
+    assert.equal(texts(elements.visits).filter(t=>t.startsWith('Travel gap —')).length,0);
     assert.equal(texts(elements.visits).filter(t=>t.startsWith('Overlap —')).length,0);
     assert.equal(elements.count.textContent,'1 visit');
     assert.equal(elements.source.textContent,'Source: uploaded');
@@ -34,6 +36,12 @@ test('initialization and upload share parsing, validation and schedule rebuildin
     assert.deepEqual(texts(elements.visits).filter(t=>t.startsWith('Overlap —')), ['Overlap — conflicting visit IDs: 3', 'Overlap — conflicting visit IDs: 2']);
     await upload(JSON.stringify([{...first,id:5},{...first,id:6,start:'2026-12-08 10:00',end:'2026-12-08 11:00'}]));
     assert.equal(texts(elements.visits).filter(t=>t.startsWith('Overlap —')).length,0);
+    await upload(JSON.stringify([{...first,id:8,city:'Kampar',start:'2026-12-08 10:59',end:'2026-12-08 12:00'}, {...first,id:7}]));
+    const warning = 'Travel gap — visits 7 → 8: Ipoh → Kampar; 59 min available; 60 min required';
+    assert.deepEqual(texts(elements.visits).filter(t=>t.startsWith('Travel gap —')),[warning,warning]);
+    assert.equal(texts(elements.visits).filter(t=>t.startsWith('Overlap —')).length,0);
+    await upload(JSON.stringify([{...first,id:7},{...first,id:8,city:'Kampar',start:'2026-12-08 11:00',end:'2026-12-08 12:00'}]));
+    assert.equal(texts(elements.visits).filter(t=>t.startsWith('Travel gap —')).length,0);
     await upload('{');
     assert.equal(elements.error.textContent,'Malformed JSON');
     assert.equal(elements.visits.children.length,0);

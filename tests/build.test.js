@@ -14,10 +14,12 @@ test('bundle starts with no fetch and validates embedded sample', async () => {
   assert.equal(elements.count.textContent, '8 visits');
   assert.equal(elements.source.textContent, 'Source: embedded sample');
   assert.equal(elements['validation-count'].textContent, '7 valid, 1 invalid');
-  assert.equal(elements.version.textContent, 'v0.4.0');
+  assert.equal(elements.version.textContent, 'v0.5.0');
   assert.deepEqual(elements.visits.children.map(s => s.children[0].textContent), ['Ali', 'Mei Ling', 'Ravi']);
   const texts = node => [node.textContent, ...node.children.flatMap(texts)];
   assert.deepEqual(texts(elements.visits).filter(t=>t.startsWith('Overlap —')), ['Overlap — conflicting visit IDs: 2', 'Overlap — conflicting visit IDs: 1']);
+  const warning = 'Travel gap — visits 2 → 3: Ipoh → Kampar; 30 min available; 60 min required';
+  assert.deepEqual(texts(elements.visits).filter(t=>t.startsWith('Travel gap —')), [warning,warning]);
 });
 test('HTML uses local classic bundle', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
