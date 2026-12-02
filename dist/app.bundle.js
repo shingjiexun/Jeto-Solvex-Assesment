@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 // js/version.js
-const APP_VERSION = "0.3.0";
+const APP_VERSION = "0.4.0";
 
 // js/loader.js
 function parseDateTime(str) {
@@ -180,6 +180,35 @@ function buildSchedules(validatedVisits) {
   return { staff, unassigned };
 }
 
+// js/overlap.js
+// Pure R2 analysis of valid, sorted staff schedules (including cross-date visits).
+// The map contains only flagged IDs; each value lists every conflicting ID.
+function detectOverlaps(schedules) {
+  const conflicts = new Map();
+  const addConflict = (id, otherId) => {
+    if (!conflicts.has(id)) conflicts.set(id, []);
+    conflicts.get(id).push(otherId);
+  };
+  for (const staff of schedules.staff) {
+    const visits = staff.days.flatMap(day => day.visits);
+    for (let i = 0; i < visits.length; i++) {
+      const a = visits[i];
+      for (let j = i + 1; j < visits.length; j++) {
+        const b = visits[j];
+        // Sorted starts let us stop when the rest cannot overlap a.
+        // Touching endpoints are allowed: intervals are [start, end).
+        if (b.startTs >= a.endTs) break;
+        if (a.startTs < b.endTs) {
+          addConflict(a.id, b.id);
+          addConflict(b.id, a.id);
+        }
+      }
+    }
+  }
+  for (const ids of conflicts.values()) ids.sort((a, b) => a - b);
+  return conflicts;
+}
+
 // js/statusStore.js
 // Implemented in a later phase
 
@@ -239,7 +268,12 @@ function renderResult(result) {
       appendScheduleText(section, 'h3', day.date);
       const list = appendScheduleText(section, 'ul', '');
       for (const visit of day.visits) {
-        appendScheduleText(list, 'li', `${formatVisitTime(visit)} | ID ${visit.id} | ${visit.client} | ${visit.city}`);
+        const entry = appendScheduleText(list, 'li', `${formatVisitTime(visit)} | ID ${visit.id} | ${visit.client} | ${visit.city}`);
+        const conflicts = result.overlaps.get(visit.id);
+        if (conflicts) {
+          const flag = appendScheduleText(entry, 'strong', `Overlap — conflicting visit IDs: ${conflicts.join(', ')}`);
+          flag.className = 'overlap-flag';
+        }
       }
     }
     renderInvalidList(section, staff.invalid, 'Invalid records');
@@ -256,10 +290,12 @@ function renderResult(result) {
 
 
 
+
 function renderValidated(result) {
   if (!result.ok) { renderResult(result); return; }
   const visits = validateVisits(result.visits);
-  renderResult({ ...result, visits, schedules: buildSchedules(visits) });
+  const schedules = buildSchedules(visits);
+  renderResult({ ...result, visits, schedules, overlaps: detectOverlaps(schedules) });
 }
 
 async function initialize() {

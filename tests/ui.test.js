@@ -5,16 +5,18 @@ import { fakeDom } from '../test-support/dom.js';
 import { loadVisits, normalizeVisit } from '../js/loader.js';
 import { validateVisits } from '../js/validator.js';
 import { buildSchedules } from '../js/scheduler.js';
+import { detectOverlaps } from '../js/overlap.js';
 const texts = node => [node.textContent, ...node.children.flatMap(texts)];
 function renderValidated(result) {
   const visits = validateVisits(result.visits);
-  renderResult({ ...result, visits, schedules: buildSchedules(visits) });
+  const schedules = buildSchedules(visits);
+  renderResult({ ...result, visits, schedules, overlaps: detectOverlaps(schedules) });
 }
 test('renders sample staff schedules, dates, IDs and invalid error', async () => {
   const { elements, document } = fakeDom(); globalThis.document = document;
   try {
     renderVersion(); renderValidated(await loadVisits());
-    assert.equal(elements.version.textContent, 'v0.3.0');
+    assert.equal(elements.version.textContent, 'v0.4.0');
     assert.equal(elements.count.textContent, '8 visits');
     assert.equal(elements.source.textContent, 'Source: embedded sample');
     assert.equal(elements['validation-count'].textContent, '7 valid, 1 invalid');
@@ -24,6 +26,9 @@ test('renders sample staff schedules, dates, IDs and invalid error', async () =>
     assert.ok(texts(sections[0]).includes('2026-12-08'));
     assert.ok(texts(sections[2]).includes('Invalid — ID 7'));
     assert.ok(texts(sections[2]).includes('end must be strictly after start'));
+    assert.deepEqual(texts(sections[0]).filter(t=>t.startsWith('Overlap —')), ['Overlap — conflicting visit IDs: 2', 'Overlap — conflicting visit IDs: 1']);
+    assert.ok(!texts(sections[1]).some(t=>t.startsWith('Overlap —')));
+    assert.ok(!texts(sections[2]).some(t=>t.startsWith('Overlap —')));
   } finally { delete globalThis.document; }
 });
 test('renders literal HTML-like staff and client text, count grammar, empty and errors', () => {

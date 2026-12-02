@@ -13,7 +13,9 @@ test('initialization and upload share parsing, validation and schedule rebuildin
     assert.equal(elements.count.textContent,'8 visits');
     assert.equal(elements['validation-count'].textContent,'7 valid, 1 invalid');
     assert.deepEqual(names(),['Ali','Mei Ling','Ravi']);
+    assert.equal(texts(elements.visits).filter(t=>t.startsWith('Overlap —')).length,2);
     await upload('[{}]');
+    assert.equal(texts(elements.visits).filter(t=>t.startsWith('Overlap —')).length,0);
     assert.equal(elements.count.textContent,'1 visit');
     assert.equal(elements.source.textContent,'Source: uploaded');
     assert.equal(elements['validation-count'].textContent,'0 valid, 1 invalid');
@@ -29,6 +31,9 @@ test('initialization and upload share parsing, validation and schedule rebuildin
     await upload(JSON.stringify([{...first,id:3,start:'2026-12-08 09:30'}, {...first,id:2}, {...first,id:4,staff:'Another'}]));
     assert.deepEqual(names(),['Another','New staff']);
     assert.deepEqual(texts(elements.visits.children[1]).filter(t=>t.includes(' | ID ')).map(t=>Number(t.match(/ID (\d+)/)[1])),[2,3]);
+    assert.deepEqual(texts(elements.visits).filter(t=>t.startsWith('Overlap —')), ['Overlap — conflicting visit IDs: 3', 'Overlap — conflicting visit IDs: 2']);
+    await upload(JSON.stringify([{...first,id:5},{...first,id:6,start:'2026-12-08 10:00',end:'2026-12-08 11:00'}]));
+    assert.equal(texts(elements.visits).filter(t=>t.startsWith('Overlap —')).length,0);
     await upload('{');
     assert.equal(elements.error.textContent,'Malformed JSON');
     assert.equal(elements.visits.children.length,0);

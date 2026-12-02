@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-03
+
+### Added
+- Same-staff overlap detection across all valid visits, including cross-midnight conflicts.
+- Readable overlap flags with conflicting visit IDs; touching endpoints are allowed.
+- Overlap unit, upload integration and offline rendering coverage.
+
 ## [0.3.0] - 2026-12-03
 
 ### Added

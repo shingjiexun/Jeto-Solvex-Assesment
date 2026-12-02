@@ -12,3 +12,4 @@ footer { color: #526475; }
 #visits ul { padding-left: 1.5rem; }
 #visits li { margin: .35rem 0; }
 #visits li p { margin: .25rem 0; }
+.overlap-flag { display: block; color: #a21b1b; font-weight: 700; }

@@ -1,12 +1,14 @@
 import { loadVisits, parseVisitsJson } from './loader.js';
 import { validateVisits } from './validator.js';
 import { buildSchedules } from './scheduler.js';
+import { detectOverlaps } from './overlap.js';
 import { renderResult, renderVersion } from './ui.js';
 
 function renderValidated(result) {
   if (!result.ok) { renderResult(result); return; }
   const visits = validateVisits(result.visits);
-  renderResult({ ...result, visits, schedules: buildSchedules(visits) });
+  const schedules = buildSchedules(visits);
+  renderResult({ ...result, visits, schedules, overlaps: detectOverlaps(schedules) });
 }
 
 export async function initialize() {

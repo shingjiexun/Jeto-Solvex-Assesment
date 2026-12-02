@@ -51,7 +51,12 @@ export function renderResult(result) {
       appendScheduleText(section, 'h3', day.date);
       const list = appendScheduleText(section, 'ul', '');
       for (const visit of day.visits) {
-        appendScheduleText(list, 'li', `${formatVisitTime(visit)} | ID ${visit.id} | ${visit.client} | ${visit.city}`);
+        const entry = appendScheduleText(list, 'li', `${formatVisitTime(visit)} | ID ${visit.id} | ${visit.client} | ${visit.city}`);
+        const conflicts = result.overlaps.get(visit.id);
+        if (conflicts) {
+          const flag = appendScheduleText(entry, 'strong', `Overlap — conflicting visit IDs: ${conflicts.join(', ')}`);
+          flag.className = 'overlap-flag';
+        }
       }
     }
     renderInvalidList(section, staff.invalid, 'Invalid records');
